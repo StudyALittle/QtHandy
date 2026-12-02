@@ -1,0 +1,232 @@
+﻿/* 全局 */
+*{ font-size: 14px; }
+
+/* LineEdit */
+QhLineEdit
+{
+    qproperty-pLayoutMargins: "1px 1px 1px 1px"; /* Same as border width */
+    border: 1px solid gray;
+    border-radius: 4px;
+    padding: 8px 6px 8px 6px;
+}
+QhLineEdit:focus
+{
+    border-color: blue;
+}
+QhLineEdit[qtextformate="error"],
+QhLineEdit[qtextformate="error"]:focus
+{
+    border-color: red;
+}
+#LineEditLeft QhLineEditLeft QLabel
+{
+    image: url(":/resources/imgs/icon1.svg");
+}
+#LineEditLeft2 QhLineEditLeft
+{
+    background: #F0F0F0;
+    border-top-left-radius: 4px;        /* Same as the radius of lineedit */
+    border-bottom-left-radius: 4px;     /* Same as the radius of lineedit */
+}
+#LineEditLeft2 QhLineEditLeft QLabel
+{
+    image: url(":/resources/imgs/icon1.svg");
+}
+#LineEditLeftPassword
+{
+
+}
+#LineEditLeftPassword QhLineEditLeft QLabel
+{
+    image: url(":/resources/imgs/passwd.svg");
+}
+#LineEditLeftPassword QhLineEditRight QPushButton
+{
+    border: none;
+    image: url(":/resources/imgs/passwd_visible.svg");
+}
+#LineEditLeftPassword QhLineEditRight QPushButton:hover
+{
+    image: url(":/resources/imgs/passwd_visible_hover.svg");
+}
+#LineEditLeftPassword QhLineEditRight QPushButton[qstate="passwd"]
+{
+    border: none;
+    image: url(":/resources/imgs/passwd_invisible.svg");
+}
+#LineEditLeftPassword QhLineEditRight QPushButton[qstate="passwd"]:hover
+{
+    image: url(":/resources/imgs/passwd_invisible_hover.svg");
+}
+#LineEditLeftLimit QhLineEditLeft QLabel
+{
+    font-size: 12px; color: gray;
+}
+/*QhLineEditDateTime qss*/
+QhLineEditDateTime QhLineEditLeft QLabel
+{
+    image: url(":/resources/imgs/datetime.svg");
+}
+QhLineEditDateTime QhLineEditRight QPushButton
+{
+    border: none; padding: 1px;
+    image: url(":/resources/imgs/close.svg");
+}
+QhLineEditDateTime QhLineEditRight QPushButton:hover
+{
+    padding: 0px;
+}
+QhLineEditDateTime,
+QhLineEditDateTime #LabelText
+{
+    color: #515151;
+}
+QhLineEditDateTime #LabelTo
+{
+    color: black;
+}
+
+/* TextEdit */
+QhTextEdit
+{
+    qproperty-pLabelMargins: "6px";
+}
+QhTextEdit QLabel
+{
+    font-size: 12px; color: gray;
+}
+
+/* Paging 分页 */
+QhPaging
+{
+    qproperty-pButtonPageMinWidth: 32;
+}
+QhPaging QhLabel
+{
+
+}
+QhPaging #LabelTotalNumber
+{
+    color: red;
+}
+QhPaging QhLineEdit
+{
+    padding: 2px;
+}
+QhPaging QhComboBox
+{
+}
+QhPaging QPushButton
+{
+    padding: 4px;
+}
+QhPaging #ButtonPrePage,
+QhPaging #ButtonNextPage
+{
+    border: none; border-radius: 2px;
+    max-width: 20px;
+}
+QhPaging #ButtonPrePage
+{
+    image: url(:/resources/imgs/arrow_left.svg);
+}
+QhPaging #ButtonNextPage
+{
+    image: url(:/resources/imgs/arrow_right.svg);
+}
+QhPaging #ButtonPrePage:hover,
+QhPaging #ButtonNextPage:hover
+{
+    background: #F0F0F0;
+}
+QhPaging #ButtonMoreBegin,
+QhPaging #ButtonMoreEnd
+{
+    border: none; min-width: 28px;
+    image: url(:/resources/imgs/more.svg);
+}
+QhPaging #ButtonMoreBegin:hover
+{
+    image: url(:/resources/imgs/arrow_left2.svg);
+}
+QhPaging #ButtonMoreEnd:hover
+{
+    image: url(:/resources/imgs/arrow_right2.svg);
+}
+QhPaging #ButtonIndex
+{
+    border: none;
+}
+QhPaging #ButtonIndex:hover
+{
+    background: #F0F0F0;
+    border-radius: 2px;
+}
+QhPaging #ButtonIndex:checked
+{
+    border: 1px solid blue; color: blue;
+    border-radius: 2px;
+}
+QhPaging #ButtonToPage
+{
+}
+
+/* 表格 */
+QTableView
+{
+    outline:none;
+    border: 1px solid #F0F0F0;
+    background: transparent;
+}
+QTableView QHeaderView QLabel
+{
+    font-weight: 500; color: #000000;
+}
+QTableView QHeaderView::section
+{
+    background: #F0F0F0;
+    font-weight: 500;
+    color: #000000;
+    border: none;
+    height: 54px;
+    padding-left: 8px;
+}
+QTableView::item
+{
+    border: none;
+    color: #333333;
+    border-bottom: 1px solid #B323AEC3;
+    outline: none;
+/*    padding-left: 8px;*/
+    height: 54px;
+}
+QTableView #FrozenTableFront::item,
+QTableView #FrozenTableBehind::item
+{ border-bottom: none; }
+QTableView::item:selected
+{ color: blue; outline: none; }
+QTableView::item:focus
+{ outline: none; }
+QTableView QHeaderView #ButtonOrder,
+QTableView QHeaderView #ButtonFilter
+{ border: none; background: transparent; }
+QTableView QHeaderView #ButtonOrder
+{ image: url(:/resources/imgs/button/order_def.svg); }
+QTableView QHeaderView #ButtonOrder[sort_order="asc"]
+{ image: url(:/resources/imgs/button/order_asc.svg); }
+QTableView QHeaderView #ButtonOrder[sort_order="desc"]
+{ image: url(:/resources/imgs/button/order_desc.svg); }
+QTableView QHeaderView #ButtonFilter
+{ padding: 3px; image: url(:/resources/imgs/button/filter_not.svg); }
+QTableView QHeaderView #ButtonFilter[filter_status="filter"]
+{ padding: 3px; image: url(:/resources/imgs/button/filter.svg); }
+QTableView QHeaderView #ButtonOrder:hover,
+QTableView QHeaderView #ButtonFilter:hover
+{ background-color: #FFFFFF; border-radius: 4px; }
+QTableView #HeaderViewFilterPopup
+{ border-radius: 6px; background: #FFFFFF; }
+QTableView #HeaderViewFilterPopup #ScrollArea,
+QTableView #HeaderViewFilterPopup #ScrollArea .QWidget
+{ border: none; background: transparent; }
+/*QTableView #HeaderViewFilterPopup #WidgetBottom 无效，疑似QT BUG*/
+

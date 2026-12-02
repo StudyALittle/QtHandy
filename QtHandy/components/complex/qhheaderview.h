@@ -11,6 +11,7 @@ class QTHANDY_EXPORT QhHeaderView : public QHeaderView
 {
     Q_OBJECT
     Q_PRIVATE_VARIABLE(QhHeaderView)
+    friend class QhTableWidgetPrivate;
 
 public:
     QhHeaderView(Qt::Orientation orientation, QWidget *parent = nullptr);
@@ -34,6 +35,8 @@ public:
 protected:
     void paintSection(QPainter *painter, const QRect &rect, int logicalIndex) const override;
     void mouseMoveEvent(QMouseEvent *e) override;
+
+    void setFrozenHeader(bool b);
 };
 
 #endif // QHHEADERVIEW_H

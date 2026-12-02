@@ -49,7 +49,8 @@ QhHeaderViewItem *QhHeaderView::takeItem(int index)
 void QhHeaderView::clearItems(bool bUpdate)
 {
     for (auto it = d->items.begin(); it != d->items.end(); ++it) {
-        delete it.value();
+        if (!d->bFrozenHeader)
+            delete it.value();
     }
     d->items.clear();
     if (bUpdate)
@@ -77,6 +78,11 @@ void QhHeaderView::mouseMoveEvent(QMouseEvent *e)
     QHeaderView::mouseMoveEvent(e);
     if (!d->items.isEmpty())
         this->update();
+}
+
+void QhHeaderView::setFrozenHeader(bool b)
+{
+    d->bFrozenHeader = b;
 }
 
 QhHeaderViewPrivate::QhHeaderViewPrivate(QhHeaderView *hview) : headerView(hview)

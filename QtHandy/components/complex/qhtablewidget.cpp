@@ -34,7 +34,8 @@ QhTableWidget::QhTableWidget(int rows, int columns, QWidget *parent) :
 QhTableWidget::~QhTableWidget()
 {
     this->clearContents();
-    for (auto &item : d->hItems) delete item;
+    if (!d->bFrozenTable)
+        for (auto &item : d->hItems) delete item;
     d->hItems.clear();
 }
 
@@ -45,7 +46,7 @@ QTableWidget *QhTableWidget::frozenTableFront() const
 
 QhHeaderView *QhTableWidget::hHeaderViewFront() const
 {
-    return d->hHeaderViewFront;
+    return d->frozenTableFront->hHeaderView();
 }
 
 QTableWidget *QhTableWidget::frozenTableBehind() const
@@ -55,56 +56,85 @@ QTableWidget *QhTableWidget::frozenTableBehind() const
 
 QhHeaderView *QhTableWidget::hHeaderViewBehind() const
 {
-    return d->hHeaderViewBehind;
+    return d->frozenTableBehind->hHeaderView();
+}
+
+QhHeaderView *QhTableWidget::hHeaderView() const
+{
+    return d->hHeaderView;
+}
+
+QList<QhTableWidgetItem *> QhTableWidget::horizontalHeaderItems() const
+{
+    return d->hItems;
+}
+
+void QhTableWidget::setFuncOverlapFrozenTableFront(const std::function<void(QTableWidget *, bool)> &func)
+{
+    d->funcOverlapFrozenTableFront = func;
+}
+
+void QhTableWidget::setFuncOverlapFrozenTableBehind(const std::function<void(QTableWidget *, bool)> &func)
+{
+    d->funcOverlapFrozenTableBehind = func;
 }
 
 void QhTableWidget::openFrozenTableFront(int columnCount)
 {
-    d->initFrozenTable(&(d->frozenTableFront), &(d->hHeaderViewFront), columnCount);
+    d->initFrozenTable(&(d->frozenTableFront), columnCount);
     d->initFrozenTable();
+    d->frozenTableFront->setObjectName("FrozenTableFront");
 }
 
 void QhTableWidget::openFrozenTableBehind(int columnCount)
 {
-    d->initFrozenTable(&(d->frozenTableBehind), &(d->hHeaderViewBehind), columnCount);
+    d->initFrozenTable(&(d->frozenTableBehind), columnCount);
     d->initFrozenTable();
+    d->frozenTableBehind->setObjectName("FrozenTableBehind");
 }
 
 QhHeaderViewItem *QhTableWidget::horizontalHeaderItemAt(int column)
 {
-    FROZEN_FRONT_BEHIND(                                  //
-        return d->hHeaderViewFront->itemAt(column),       //
-        return d->hHeaderViewBehind->itemAt(behindColumn) //
+    FROZEN_FRONT_BEHIND(                                                 //
+        return d->frozenTableFront->hHeaderView()->itemAt(column),       //
+        return d->frozenTableBehind->hHeaderView()->itemAt(behindColumn) //
     )
     return d->hHeaderView->itemAt(column);
 }
 
-void QhTableWidget::setHorizontalHeaderItems(const QList<QhTableWidgetItem *> &items)
+void QhTableWidget::setHorizontalHeaderItems(const QList<QhTableWidgetItem *> &items, bool bExceedAverageAdd)
 {
+    d->bExceedAverageAdd = bExceedAverageAdd;
     d->hItems = items;
 
     this->setColumnCount(items.size());
     QStringList labels;
     for (int column = 0; column < items.size(); ++column) {
         auto &item = items[column];
-        labels.append(item->name());
+        labels.append(item->hitem() ? QString() : item->name());
     }
 
     if (d->frozenTableFront) {
         QStringList frontLabels;
+        QList<QhTableWidgetItem *> itemFronts;
         for (int n = 0; n < labels.size() && n < d->frozenTableFront->columnCount(); ++n) {
             frontLabels.append(labels.at(n));
             labels[n].clear();
+            itemFronts.append(items[n]);
         }
         d->frozenTableFront->setHorizontalHeaderLabels(frontLabels);
+        d->frozenTableFront->setHorizontalHeaderItems(itemFronts);
     }
     if (d->frozenTableBehind) {
         QStringList behindLabels;
+        QList<QhTableWidgetItem *> itemBehinds;
         for (int n = labels.size() - 1, cnt = 0; n >= 0 && cnt < d->frozenTableBehind->columnCount(); --n, ++cnt) {
             behindLabels.insert(0, labels.at(n));
             labels[n].clear();
+            itemBehinds.append(items[n]);
         }
         d->frozenTableBehind->setHorizontalHeaderLabels(behindLabels);
+        d->frozenTableBehind->setHorizontalHeaderItems(itemBehinds);
     }
 
     this->setHorizontalHeaderLabels(labels);
@@ -117,11 +147,14 @@ void QhTableWidget::setHorizontalHeaderItems(const QList<QhTableWidgetItem *> &i
 
         if (item->hitem()) {
             item->hitem()->setName(item->name());
-
-            if (d->hHeaderViewFront) {
+            item->hitem()->setTableWidget(this);
+            connect(item->hitem(), &QhHeaderViewItem::sortOrderChanged, this, &QhTableWidget::sortOrderChanged);
+            connect(item->hitem(), &QhHeaderViewItem::filterFinished, this, &QhTableWidget::filterFinished);
+#if 0
+            if (d->frozenTableFront) {
                 int colCnt = d->frozenTableFront->columnCount();
                 if (column < colCnt) {
-                    d->hHeaderViewFront->setItem(column, item->hitem());
+                    d->frozenTableFront->setItem(column, item->hitem());
                     continue;
                 }
             }
@@ -133,7 +166,7 @@ void QhTableWidget::setHorizontalHeaderItems(const QList<QhTableWidgetItem *> &i
                     continue;
                 }
             }
-
+#endif
             d->hHeaderView->setItem(column, item->hitem());
         }
     }
@@ -211,6 +244,16 @@ void QhTableWidget::setSelectionMode(SelectionMode mode)
         d->frozenTableFront->setSelectionMode(mode);
     if (d->frozenTableBehind)
         d->frozenTableBehind->setSelectionMode(mode);
+}
+
+void QhTableWidget::setColumnHidden(int column, bool hide)
+{
+    QTableWidget::setColumnHidden(column, hide);
+    if (column < d->hItems.size()) {
+        auto *item = d->hItems.at(column);
+        if (item->hitem())
+            item->hitem()->setVisible(!hide);
+    }
 }
 
 QTableWidgetItem *QhTableWidget::item(int row, int column) const
@@ -296,6 +339,11 @@ void QhTableWidget::associatedHorizontalHeaderCheckBoxStatus(QhHeaderViewItem *i
     });
 }
 
+void QhTableWidget::updateColunmWidth()
+{
+    d->updateItemSize();
+}
+
 void QhTableWidget::resizeEvent(QResizeEvent *e)
 {
     QTableWidget::resizeEvent(e);
@@ -343,6 +391,12 @@ void QhTableWidgetPrivate::init()
     hHeaderView = new QhHeaderView(Qt::Horizontal);
     hHeaderView->setSectionResizeMode(QHeaderView::Fixed); // 默认列不能拖动
     tableWidget->setHorizontalHeader(hHeaderView);
+
+    tableWidget->horizontalScrollBar()->installEventFilter(this);
+    connect(tableWidget->horizontalScrollBar(), &QAbstractSlider::valueChanged, this,
+        [this](int) { updateOverlapFrozenTable(); });
+    connect(tableWidget->horizontalScrollBar(), &QAbstractSlider::rangeChanged, this,
+        [this](int, int) { updateOverlapFrozenTable(); });
 }
 
 void QhTableWidgetPrivate::initFrozenTable()
@@ -400,15 +454,13 @@ void QhTableWidgetPrivate::initFrozenTable()
     updateFrozenTableGeometry();
 }
 
-void QhTableWidgetPrivate::initFrozenTable(QTableWidget **tb, QhHeaderView **header, int columnCount)
+void QhTableWidgetPrivate::initFrozenTable(QhTableWidget **tb, int columnCount)
 {
-    (*header) = new QhHeaderView(Qt::Horizontal);
-    (*header)->setSectionResizeMode(QHeaderView::Fixed); // 默认列不能拖动
-    // (*header)->setStretchLastSection(true);
-
-    (*tb) = new QTableWidget(tableWidget);
-    (*tb)->setHorizontalHeader(*header);
+    (*tb) = new QhTableWidget(tableWidget);
+    (*tb)->d->bFrozenTable = true;
     (*tb)->verticalHeader()->setVisible(false);
+    (*tb)->hHeaderView()->setSectionResizeMode(QHeaderView::Fixed); // 默认列不能拖动
+    (*tb)->hHeaderView()->setFrozenHeader(true);
     (*tb)->setColumnCount(columnCount);
     (*tb)->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     (*tb)->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -418,20 +470,81 @@ void QhTableWidgetPrivate::initFrozenTable(QTableWidget **tb, QhHeaderView **hea
 
 void QhTableWidgetPrivate::updateItemSize()
 {
+    if (bFrozenTable)
+        return;
+
     int w = tableWidget->horizontalHeader()->width();
     int usedWidth = 0;
 
+    int fillRemainWidth = 0, avgAddWidth = 0, hiddenCount = 0;
     for (int col = 0; col < hItems.size(); ++col) {
         auto &item = hItems[col];
         item->setIndex(col);
-        if (!item->isFillRemaiSize()) {
+        if (tableWidget->isColumnHidden(col)) {
+            ++hiddenCount;
+            continue;
+        }
+        if (item->isFillRemainSize()) {
+            fillRemainWidth = item->size();
+        } else {
+            usedWidth += item->size();
+        }
+    }
+    if (bExceedAverageAdd) {
+        int rw = w - usedWidth;
+        if (rw > fillRemainWidth) {
+            avgAddWidth = (rw - fillRemainWidth) /
+                          (tableWidget->columnCount() - hiddenCount - (frozenTableFront ? frozenTableFront->columnCount() : 0)/* -
+                              (frozenTableBehind ? frozenTableBehind->columnCount() : 0)*/);
+        }
+    }
+
+    for (int col = 0; col < hItems.size(); ++col) {
+        auto &item = hItems[col];
+        if (tableWidget->isColumnHidden(col))
+            continue;
+
+        if (bExceedAverageAdd && avgAddWidth > 0) {
+            if (frozenTableFront && col < frozenTableFront->columnCount()) {
+                tableWidget->setColumnWidth(col, item->size());
+            }
+#if 0
+            else if (!frozenTableBehind || columnToFrozenBehind(col) < 0) {
+                tableWidget->setColumnWidth(col, item->size() + avgAddWidth);
+            } else {
+                tableWidget->setColumnWidth(col, item->size());
+            }
+#else
+            else {
+                tableWidget->setColumnWidth(col, item->size() + avgAddWidth);
+            }
+#endif
+        } else {
+            if (item->isFillRemainSize()) {
+                int fw = w - usedWidth;
+                if (fw < item->size())
+                    fw = item->size();
+                tableWidget->setColumnWidth(col, fw);
+            } else {
+                tableWidget->setColumnWidth(col, item->size());
+            }
+        }
+    }
+
+    updateOverlapFrozenTable();
+
+#if 0
+    for (int col = 0; col < hItems.size(); ++col) {
+        auto &item = hItems[col];
+        item->setIndex(col);
+        if (!item->isFillRemainSize()) {
             usedWidth += item->size();
         }
     }
 
     for (int col = 0; col < hItems.size(); ++col) {
         auto &item = hItems[col];
-        if (item->isFillRemaiSize()) {
+        if (item->isFillRemainSize()) {
             int fw = w - usedWidth;
             if (fw < item->size())
                 fw = item->size();
@@ -440,6 +553,7 @@ void QhTableWidgetPrivate::updateItemSize()
             tableWidget->setColumnWidth(col, item->size());
         }
     }
+#endif
 }
 
 void QhTableWidgetPrivate::updateFrozenTableGeometry(int behindWidth)
@@ -490,4 +604,60 @@ int QhTableWidgetPrivate::columnFromFrozenBehind(int column)
 
     int n = tableWidget->columnCount() - frozenTableBehind->columnCount();
     return column + n;
+}
+
+bool QhTableWidgetPrivate::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj == tableWidget->horizontalScrollBar()) {
+        switch (event->type()) {
+        case QEvent::Show:
+        case QEvent::Hide:
+            updateOverlapFrozenTable();
+            break;
+        default:
+            break;
+        }
+    }
+    return QObject::eventFilter(obj, event);
+}
+
+void QhTableWidgetPrivate::updateOverlapFrozenTable()
+{
+    bool bOFront = false, bOBehind = false;
+    if (frozenTableFront) {
+        auto *sbar = tableWidget->horizontalScrollBar();
+        if (!sbar || !sbar->isVisible() || sbar->value() == sbar->minimum()) {
+            bOFront = false;
+        } else {
+            bOFront = true;
+        }
+    }
+    if (frozenTableBehind) {
+        auto *sbar = tableWidget->horizontalScrollBar();
+        if (!sbar || !sbar->isVisible() || sbar->value() == sbar->maximum()) {
+            bOBehind = false;
+        } else {
+            bOBehind = true;
+        }
+    }
+
+    if (bOverlapInitFirst) {
+        bOverlapFrozenTableFront = bOFront;
+        bOverlapFrozenTableBehind = bOBehind;
+        if (funcOverlapFrozenTableFront && frozenTableFront)
+            funcOverlapFrozenTableFront(frozenTableFront, bOverlapFrozenTableFront);
+        if (funcOverlapFrozenTableBehind && frozenTableBehind)
+            funcOverlapFrozenTableBehind(frozenTableBehind, bOverlapFrozenTableBehind);
+    } else {
+        if (bOFront != bOverlapFrozenTableFront) {
+            bOverlapFrozenTableFront = bOFront;
+            if (funcOverlapFrozenTableFront && frozenTableFront)
+                funcOverlapFrozenTableFront(frozenTableFront, bOverlapFrozenTableFront);
+        }
+        if (bOBehind != bOverlapFrozenTableBehind) {
+            bOverlapFrozenTableBehind = bOBehind;
+            if (funcOverlapFrozenTableBehind && frozenTableBehind)
+                funcOverlapFrozenTableBehind(frozenTableBehind, bOverlapFrozenTableBehind);
+        }
+    }
 }

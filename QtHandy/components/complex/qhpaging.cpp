@@ -3,8 +3,6 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 
-#pragma execution_character_set("utf-8")
-
 QhPaging::QhPaging(QWidget *parent) : QWidget(parent), d(new QhPagingPrivate(this))
 {
     d->init();

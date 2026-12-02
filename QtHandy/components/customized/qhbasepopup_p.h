@@ -10,8 +10,6 @@
 #include "qhbasepopup.h"
 #include "qhbasepopupcontent.h"
 
-#pragma execution_character_set("utf-8")
-
 class QhBasePopupPrivate : public QObject
 {
     Q_OBJECT

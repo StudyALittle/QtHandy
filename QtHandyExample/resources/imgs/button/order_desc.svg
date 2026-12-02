@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>编组 30</title>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="编组-30">
+            <rect id="矩形备份-11" x="0" y="0" width="16" height="16"></rect>
+            <g id="上箭头备份-2">
+                <rect id="矩形" opacity="0" fill-rule="nonzero" x="0" y="0" width="16" height="16"></rect>
+                <g id="编组-18" transform="translate(4.000000, 3.000000)"></g>
+            </g>
+            <polygon id="路径备份" fill="#1677FF" fill-rule="nonzero" transform="translate(7.999973, 11.000000) scale(1, -1) translate(-7.999973, -11.000000) " points="4 12.999991 7.99997312 9 11.9999462 13"></polygon>
+            <polygon id="路径" fill-opacity="0.4" fill="#1677FF" fill-rule="nonzero" points="4 6.99999104 7.99997312 3 11.9999462 7"></polygon>
+        </g>
+    </g>
+</svg>

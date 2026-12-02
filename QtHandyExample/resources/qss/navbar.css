@@ -1,0 +1,121 @@
+﻿#NavButtonL1,
+#NavButtonL2
+{
+    padding: 6px 16px 6px 16px;
+    border: none; background: transparent;
+}
+#NavButtonL1 #LabelText
+{ color: #333333; }
+#NavButtonL2 #LabelText
+{ color: #353E47; }
+#NavButtonL1 #LabelText,
+#NavButtonL2 #LabelText
+{ font-size: 18px; font-weight: 500; }
+
+/* 有二级菜单，展开时，子项不存在选中 */
+#NavButtonL1[qstate="pressed-expand"],
+#NavButtonL1[qstate="hover-expand"],
+#NavButtonL1[qstate="disable-expand"],
+#NavButtonL1[qstate="expand"]
+{ }
+
+/* 没有二级菜单，被选中时 */
+#NavButtonL1[qstate="pressed-checked"],
+#NavButtonL1[qstate="hover-checked"],
+#NavButtonL1[qstate="disable-checked"],
+#NavButtonL1[qstate="checked"],
+/* 有二级菜单，展开时，子项存在选中 */
+#NavButtonL1[qstate="pressed-expand-child-checked"],
+#NavButtonL1[qstate="hover-expand-child-checked"],
+#NavButtonL1[qstate="disable-expand-child-checked"],
+#NavButtonL1[qstate="expand-child-checked"],
+/* 有二级菜单，未展开时，子项存在选中 */
+#NavButtonL1[qstate="pressed-child-checked"],
+#NavButtonL1[qstate="hover-child-checked"],
+#NavButtonL1[qstate="disable-child-checked"],
+#NavButtonL1[qstate="child-checked"],
+/* 没有二级菜单，被选中时 */
+#NavButtonL1 #LabelText[qstate="pressed-checked"],
+#NavButtonL1 #LabelText[qstate="hover-checked"],
+#NavButtonL1 #LabelText[qstate="disable-checked"],
+#NavButtonL1 #LabelText[qstate="checked"],
+/* 有二级菜单，展开时，子项存在选中 */
+#NavButtonL1 #LabelText[qstate="pressed-expand-child-checked"],
+#NavButtonL1 #LabelText[qstate="hover-expand-child-checked"],
+#NavButtonL1 #LabelText[qstate="disable-expand-child-checked"],
+#NavButtonL1 #LabelText[qstate="expand-child-checked"],
+/* 有二级菜单，未展开时，子项存在选中 */
+#NavButtonL1 #LabelText[qstate="pressed-child-checked"],
+#NavButtonL1 #LabelText[qstate="hover-child-checked"],
+#NavButtonL1 #LabelText[qstate="disable-child-checked"],
+#NavButtonL1 #LabelText[qstate="child-checked"]
+{ background: #0062B0; color: #FFFFFF; }
+
+/* 一级菜单左侧图标 */
+#NavButtonL1 #IconBasic { image: url(:/resources/imgs/navbar/basic.svg); }
+#NavButtonL1 #IconComplex { image: url(:/resources/imgs/navbar/complex.svg); }
+#NavButtonL1 #IconCustom { image: url(:/resources/imgs/navbar/custom.svg); }
+/* 一级菜单左侧图标，展开时，子项存在选中 */
+#NavButtonL1 #IconBasic[qstate="pressed-expand-child-checked"],
+#NavButtonL1 #IconBasic[qstate="hover-expand-child-checked"],
+#NavButtonL1 #IconBasic[qstate="disable-expand-child-checked"],
+#NavButtonL1 #IconBasic[qstate="expand-child-checked"],
+#NavButtonL1 #IconBasic[qstate="pressed-child-checked"],
+#NavButtonL1 #IconBasic[qstate="hover-child-checked"],
+#NavButtonL1 #IconBasic[qstate="disable-child-checked"],
+#NavButtonL1 #IconBasic[qstate="child-checked"]
+{ image: url(:/resources/imgs/navbar/basic_checked.svg); }
+#NavButtonL1 #IconComplex[qstate="pressed-expand-child-checked"],
+#NavButtonL1 #IconComplex[qstate="hover-expand-child-checked"],
+#NavButtonL1 #IconComplex[qstate="disable-expand-child-checked"],
+#NavButtonL1 #IconComplex[qstate="expand-child-checked"],
+#NavButtonL1 #IconComplex[qstate="pressed-child-checked"],
+#NavButtonL1 #IconComplex[qstate="hover-child-checked"],
+#NavButtonL1 #IconComplex[qstate="disable-child-checked"],
+#NavButtonL1 #IconComplex[qstate="child-checked"]
+{ image: url(:/resources/imgs/navbar/complex_checked.svg); }
+#NavButtonL1 #IconCustom[qstate="pressed-expand-child-checked"],
+#NavButtonL1 #IconCustom[qstate="hover-expand-child-checked"],
+#NavButtonL1 #IconCustom[qstate="disable-expand-child-checked"],
+#NavButtonL1 #IconCustom[qstate="expand-child-checked"],
+#NavButtonL1 #IconCustom[qstate="pressed-child-checked"],
+#NavButtonL1 #IconCustom[qstate="hover-child-checked"],
+#NavButtonL1 #IconCustom[qstate="disable-child-checked"],
+#NavButtonL1 #IconCustom[qstate="child-checked"]
+{ image: url(:/resources/imgs/navbar/custom_checked.svg); }
+
+/* 一级菜单右侧图标，未展开时，子项不存在选中 */
+#NavButtonL1 #IconRight { image: url(:/resources/imgs/navbar/arrow_right.svg); }
+/* 一级菜单右侧图标，展开时，子项存在选中 */
+#NavButtonL1 #IconRight[qstate="pressed-expand-child-checked"],
+#NavButtonL1 #IconRight[qstate="hover-expand-child-checked"],
+#NavButtonL1 #IconRight[qstate="disable-expand-child-checked"],
+#NavButtonL1 #IconRight[qstate="expand-child-checked"]
+{ image: url(:/resources/imgs/navbar/arrow_down_checked.svg); }
+/* 一级菜单右侧图标，展开时，子项不存在选中 */
+#NavButtonL1 #IconRight[qstate="pressed-expand"],
+#NavButtonL1 #IconRight[qstate="hover-expand"],
+#NavButtonL1 #IconRight[qstate="disable-expand"],
+#NavButtonL1 #IconRight[qstate="expand"]
+{ image: url(:/resources/imgs/navbar/arrow_down.svg); }
+/* 一级菜单右侧图标，未展开时，子项存在选中 */
+#NavButtonL1 #IconRight[qstate="pressed-child-checked"],
+#NavButtonL1 #IconRight[qstate="hover-child-checked"],
+#NavButtonL1 #IconRight[qstate="disable-child-checked"],
+#NavButtonL1 #IconRight[qstate="child-checked"]
+{ image: url(:/resources/imgs/navbar/arrow_right_checked.svg); }
+
+/* 二级菜单选正常时 */
+#NavButtonL2 #IconLeft
+{ image: url(:/resources/imgs/navbar/point.svg); }
+/* 二级菜单选中时 */
+#NavButtonL2 #LabelText[qstate="pressed-checked"],
+#NavButtonL2 #LabelText[qstate="hover-checked"],
+#NavButtonL2 #LabelText[qstate="disable-checked"],
+#NavButtonL2 #LabelText[qstate="checked"]
+{ color: #0062B0; }
+#NavButtonL2 #IconLeft[qstate="pressed-checked"],
+#NavButtonL2 #IconLeft[qstate="hover-checked"],
+#NavButtonL2 #IconLeft[qstate="disable-checked"],
+#NavButtonL2 #IconLeft[qstate="checked"]
+{ image: url(:/resources/imgs/navbar/line_v.svg); }

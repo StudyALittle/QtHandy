@@ -1,0 +1,26 @@
+﻿/* 主页 */
+#ExampleWidget
+{ background: #F0F0F0; }
+#ExampleWidget #widgetTitle
+{ background: #FFFFFF; border-bottom: 1px solid #797979; }
+#ExampleWidget #widgetLeft,
+#ExampleWidget #widgetBreadcrumb,
+#ExampleWidget #stackedWidget
+{ background: #FFFFFF; }
+#ExampleWidget #labelTitle
+{ font-size: 18px; color: #000000; font-weight: 600; }
+#ExampleWidget #buttonClose,
+#ExampleWidget #buttonMin
+{ border: none; }
+#ExampleWidget #buttonClose
+{ image: url(:/resources/imgs/button/close.svg); }
+#ExampleWidget #buttonMin
+{ image: url(:/resources/imgs/button/min.svg); }
+#ExampleWidget #buttonClose:hover,
+#ExampleWidget #buttonMin:hover
+{ border-radius: 2px; background: #F0F0F0; }
+#ExampleWidget #labelBreadcrumb1
+{ color: #333333; }
+#ExampleWidget #labelBreadcrumb2,
+#ExampleWidget #labelBreadcrumbSeparator
+{ color: #009AF7; }

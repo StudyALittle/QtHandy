@@ -5,6 +5,11 @@ DEFINES += QTHANDY_LIBRARY
 
 CONFIG += c++11
 
+msvc {
+    QMAKE_CFLAGS += /utf-8
+    QMAKE_CXXFLAGS += /utf-8
+}
+
 # 无边框依赖
 unix: !macx {
     QT += x11extras
@@ -64,6 +69,7 @@ SOURCES += \
     components/complex/qhdatetimepicker.cpp \
     components/complex/qhfloating.cpp \
     components/complex/qhheaderview.cpp \
+    components/complex/qhheaderviewfilter.cpp \
     components/complex/qhheaderviewitem.cpp \
     components/complex/qhmcombobox.cpp \
     components/complex/qhnavbar.cpp \
@@ -82,6 +88,7 @@ SOURCES += \
     components/customized/qhhueslider.cpp \
     components/customized/qhloading.cpp \
     components/customized/qhmessagebox.cpp \
+    components/customized/qhmwclosechoose.cpp \
     components/customized/qhscreencolorpicker.cpp \
     components/customized/qhspin.cpp \
     components/customized/qhsvpanel.cpp \
@@ -103,6 +110,7 @@ SOURCES += \
     core/logger/qhloggerconfig.cpp \
     core/logger/qhloggerfileappender.cpp \
     core/logger/qhloggermessage.cpp \
+    core/qhbaseuiconfig.cpp \
     core/qhsingletonprocess.cpp \
     core/qhsystemtrayicon.cpp \
     util/qhfileutil.cpp \
@@ -151,6 +159,7 @@ HEADERS += \
     components/complex/qhfloating_p.h \
     components/complex/qhheaderview.h \
     components/complex/qhheaderview_p.h \
+    components/complex/qhheaderviewfilter.h \
     components/complex/qhheaderviewitem.h \
     components/complex/qhmcombobox.h \
     components/complex/qhmcombobox_p.h \
@@ -182,6 +191,8 @@ HEADERS += \
     components/customized/qhloading_p.h \
     components/customized/qhmessagebox.h \
     components/customized/qhmessagebox_p.h \
+    components/customized/qhmwclosechoose.h \
+    components/customized/qhmwclosechoose_p.h \
     components/customized/qhscreencolorpicker.h \
     components/customized/qhscreencolorpicker_p.h \
     components/customized/qhspin.h \
@@ -215,6 +226,9 @@ HEADERS += \
     core/logger/qhloggerfileappender.h \
     core/logger/qhloggerfileappender_p.h \
     core/logger/qhloggermessage.h \
+    core/qhbaseuiconfig.h \
+    core/qhbaseuiconfig_p.h \
+    core/qhdtidrecord.h \
     core/qhdtwrapper.h \
     core/qhsingletonprocess.h \
     core/qhsingletonprocess_p.h \

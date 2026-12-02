@@ -4,17 +4,13 @@
 #include <QGuiApplication>
 #include <QStyleHints>
 
-#pragma execution_character_set("utf-8")
-
-QhMComboBox::QhMComboBox(QWidget *parent):
-    QhComboBox(parent), d(new QhMComboBoxPrivate(this))
+QhMComboBox::QhMComboBox(QWidget *parent) : QhComboBox(parent), d(new QhMComboBoxPrivate(this))
 {
     d->init();
 }
 
 QhMComboBox::~QhMComboBox()
 {
-
 }
 
 void QhMComboBox::addItem(const QString &text, const QVariant &userData)
@@ -26,14 +22,13 @@ void QhMComboBox::addItem(const QString &text, const QVariant &userData)
 
 void QhMComboBox::addItems(const QStringList &texts)
 {
-    for (auto &text: texts)
-        addItem(text);
+    for (auto &text : texts) addItem(text);
 }
 
 void QhMComboBox::setSelects(const QStringList &texts)
 {
     d->selectItemNames = texts;
-    for (auto &checkBox: d->checkBoxs) {
+    for (auto &checkBox : d->checkBoxs) {
         if (d->selectItemNames.contains(checkBox->text()))
             checkBox->setChecked(true);
     }
@@ -60,15 +55,12 @@ void QhMComboBox::showPopup()
     QhComboBox::showPopup();
 }
 
-QhMComboBoxPrivate::QhMComboBoxPrivate(QhMComboBox *pbox):
-    mComboBox(pbox)
+QhMComboBoxPrivate::QhMComboBoxPrivate(QhMComboBox *pbox) : mComboBox(pbox)
 {
-
 }
 
 QhMComboBoxPrivate::~QhMComboBoxPrivate()
 {
-
 }
 
 void QhMComboBoxPrivate::init()
@@ -79,7 +71,7 @@ void QhMComboBoxPrivate::init()
     lineEditText->installEventFilter(this);
     mComboBox->setLineEdit(lineEditText);
 
-    listWidget  = new QListWidget(mComboBox);
+    listWidget = new QListWidget(mComboBox);
 
     lineEditSearch = new QhLineEdit;
     lineEditSearch->setPlaceholderText(tr("搜索文本"));
@@ -88,7 +80,7 @@ void QhMComboBoxPrivate::init()
     connect(lineEditSearch, &QLineEdit::textChanged, this, &QhMComboBoxPrivate::onTextChanged);
 
     auto *serarchItem = new QListWidgetItem;
-    serarchItem->setFlags(serarchItem->flags() & ~ Qt::ItemIsSelectable);
+    serarchItem->setFlags(serarchItem->flags() & ~Qt::ItemIsSelectable);
     listWidget->addItem(serarchItem);
     listWidget->setItemWidget(serarchItem, lineEditSearch);
 
@@ -100,11 +92,9 @@ void QhMComboBoxPrivate::init()
 
 bool QhMComboBoxPrivate::eventFilter(QObject *obj, QEvent *event)
 {
-    if (obj == lineEditText
-            && !QGuiApplication::styleHints()->setFocusOnTouchRelease()
-            && event->type() == QEvent::MouseButtonPress
-            && !mComboBox->view()->parentWidget()->isVisible()) {
-        auto *mEvent = static_cast<QMouseEvent*>(event);
+    if (obj == lineEditText && !QGuiApplication::styleHints()->setFocusOnTouchRelease() &&
+        event->type() == QEvent::MouseButtonPress && !mComboBox->view()->parentWidget()->isVisible()) {
+        auto *mEvent = static_cast<QMouseEvent *>(event);
         if (mEvent->button() == Qt::LeftButton && eTimer.hasExpired(50)) {
             mComboBox->showPopup();
             event->ignore();
@@ -127,15 +117,14 @@ void QhMComboBoxPrivate::clearItems()
 
 void QhMComboBoxPrivate::setShowItems(const QList<QPair<QString, QVariant> > &items)
 {
-    for (auto &item: items)
-        addShowItem(item.first, item.second);
+    for (auto &item : items) addShowItem(item.first, item.second);
 }
 
 void QhMComboBoxPrivate::addShowItem(const QString &text, const QVariant &userData)
 {
     auto *item = new QListWidgetItem;
     item->setData(Qt::UserRole, userData);
-    item->setFlags(item->flags() & ~ Qt::ItemIsSelectable);
+    item->setFlags(item->flags() & ~Qt::ItemIsSelectable);
 
     auto *checkBox = new QhCheckBox(text);
     checkBox->setSelectOutsideText(true);
@@ -147,10 +136,9 @@ void QhMComboBoxPrivate::addShowItem(const QString &text, const QVariant &userDa
     checkBox->setSizePolicy(sizePolicy);
 
     if (selectItemNames.contains(text))
-        checkBox ->setChecked(true);
+        checkBox->setChecked(true);
 
-    connect(checkBox, &QCheckBox::stateChanged,
-        this, &QhMComboBoxPrivate::onItemStateChanged);
+    connect(checkBox, &QCheckBox::stateChanged, this, &QhMComboBoxPrivate::onItemStateChanged);
 
     listWidget->addItem(item);
     listWidget->setItemWidget(item, checkBox);
@@ -161,8 +149,8 @@ void QhMComboBoxPrivate::onItemStateChanged(int state)
 {
     Q_UNUSED(state)
 
-    auto findCheckBox = [this](const QString &name) -> QhCheckBox* {
-        for (auto &cbox: checkBoxs) {
+    auto findCheckBox = [this](const QString &name) -> QhCheckBox * {
+        for (auto &cbox : checkBoxs) {
             if (cbox->text() == name) {
                 return cbox;
             }
@@ -172,7 +160,7 @@ void QhMComboBoxPrivate::onItemStateChanged(int state)
 
     auto oldSelects = selectItemNames;
     selectItemNames.clear();
-    for (auto &item: items) {
+    for (auto &item : items) {
         auto *cbox = findCheckBox(item.first);
         if (!cbox) {
             if (oldSelects.contains(item.first)) {
@@ -194,7 +182,7 @@ void QhMComboBoxPrivate::onTextChanged(const QString &text)
     }
 
     QList<QPair<QString, QVariant> > showItems;
-    for (auto &item: items) {
+    for (auto &item : items) {
         if (item.first.contains(text)) {
             showItems.append(item);
         }

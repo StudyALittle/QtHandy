@@ -2,6 +2,6 @@ TEMPLATE = subdirs
 
 SUBDIRS += \
     DirFileTool \
-    Example \
     QtHandy \
-    Test
+    QtHandyExample \
+    QtHandyTest

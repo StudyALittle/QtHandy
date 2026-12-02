@@ -21,7 +21,7 @@
 class QhSystemTrayIconPrivate;
 class QhSystemTrayIconItemPrivate;
 
-class QTHANDY_EXPORT QhSystemTrayIconItem: public QObject
+class QTHANDY_EXPORT QhSystemTrayIconItem : public QObject
 {
     Q_OBJECT
     Q_PRIVATE_VARIABLE(QhSystemTrayIconItem)
@@ -45,16 +45,17 @@ public:
     void setAction(QAction *action);
 };
 
-class QTHANDY_EXPORT QhSystemTrayIcon: public QSystemTrayIcon
+class QTHANDY_EXPORT QhSystemTrayIcon : public QSystemTrayIcon
 {
     Q_OBJECT
     Q_PRIVATE_VARIABLE(QhSystemTrayIcon)
 
 public:
     enum ID {
-        ExitProgram = 0,    // 退出程序
-        OpenMainWindow,     // 打开主窗口
-        CustomID = 10       // 自定义ID
+        ExitProgram = 0, // 退出程序
+        OpenMainWindow,  // 打开主窗口
+        About,           // 关于
+        CustomID = 10    // 自定义ID
     };
 
     QhSystemTrayIcon(QObject *parent = nullptr);
@@ -62,7 +63,7 @@ public:
 
     ~QhSystemTrayIcon();
 
-    void setItems(const QList<QhSystemTrayIconItem*> &items);
+    void setItems(const QList<QhSystemTrayIconItem *> &items);
 
     void setIcon(const QIcon &icon);
     void setFlickerIcon(const QIcon &icon);

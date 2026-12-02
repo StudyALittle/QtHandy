@@ -3,6 +3,7 @@
 
 #include <QPair>
 #include <QTableWidget>
+#include <functional>
 #include "QH_global.h"
 
 class QhTableWidgetPrivate;
@@ -24,6 +25,10 @@ public:
     QhHeaderView *hHeaderViewFront() const;
     QTableWidget *frozenTableBehind() const;
     QhHeaderView *hHeaderViewBehind() const;
+    QhHeaderView *hHeaderView() const;
+
+    void setFuncOverlapFrozenTableFront(const std::function<void(QTableWidget *, bool)> &func);
+    void setFuncOverlapFrozenTableBehind(const std::function<void(QTableWidget *, bool)> &func);
 
     /// @brief 打开冻结前面的表格，需要在setHorizontalHeaderItems前调用（一般用于复选框选择）
     void openFrozenTableFront(int columnCount = 1);
@@ -33,9 +38,10 @@ public:
 
     /// @brief 水平表头项
     QhHeaderViewItem *horizontalHeaderItemAt(int index);
+    QList<QhTableWidgetItem *> horizontalHeaderItems() const;
 
     /// @brief 设置水平表头items
-    void setHorizontalHeaderItems(const QList<QhTableWidgetItem *> &items);
+    void setHorizontalHeaderItems(const QList<QhTableWidgetItem *> &items, bool bExceedAverageAdd = false);
 
     /// @brief 设置行数
     void setRowCount(int count);
@@ -51,6 +57,11 @@ public:
 
     /// @brief 设置Column宽度
     void setColumnWidth(int column, int width);
+
+    void setGridStyle(Qt::PenStyle style);
+    void setEditTriggers(EditTriggers triggers);
+    void setSelectionMode(QAbstractItemView::SelectionMode mode);
+    void setColumnHidden(int column, bool hide);
 
     QTableWidgetItem *item(int row, int column) const;
     QWidget *cellWidget(int row, int column) const;
@@ -72,14 +83,19 @@ public:
         return indexs;
     }
 
-    void setGridStyle(Qt::PenStyle style);
-    void setEditTriggers(EditTriggers triggers);
-    void setSelectionMode(QAbstractItemView::SelectionMode mode);
-
     /// @brief 水平表头关联数据复选框
     void horizontalHeaderAssociatedCheckBoxStatus(int column = 0);
     /// @brief 关联水平表头复选框
     void associatedHorizontalHeaderCheckBoxStatus(QhHeaderViewItem *item, int column = 0);
+
+    void updateColunmWidth();
+
+signals:
+    /// @brief 排序状态变化
+    void sortOrderChanged(int index, int sortOrder);
+
+    /// @brief 过滤完成, bFilter(false: 取消过滤；true: 过滤)
+    void filterFinished(int index, bool bFilter);
 
 protected:
     void resizeEvent(QResizeEvent *e) override;

@@ -4,10 +4,7 @@
 #include <QHBoxLayout>
 #include <QGridLayout>
 
-#pragma execution_character_set("utf-8")
-
-QhColorPicker::QhColorPicker(QWidget *parent):
-    QWidget(parent), d(new QhColorPickerPrivate(this))
+QhColorPicker::QhColorPicker(QWidget *parent) : QWidget(parent), d(new QhColorPickerPrivate(this))
 {
     this->setObjectName("QhColorPicker");
     d->init();
@@ -16,7 +13,6 @@ QhColorPicker::QhColorPicker(QWidget *parent):
 
 QhColorPicker::~QhColorPicker()
 {
-
 }
 
 void QhColorPicker::setZoom(qreal zoom)
@@ -34,15 +30,12 @@ qreal QhColorPicker::zoom() const
     return d->zoom;
 }
 
-QhColorPickerPrivate::QhColorPickerPrivate(QhColorPicker *colorPicker):
-    colorPicker(colorPicker)
+QhColorPickerPrivate::QhColorPickerPrivate(QhColorPicker *colorPicker) : colorPicker(colorPicker)
 {
-
 }
 
 QhColorPickerPrivate::~QhColorPickerPrivate()
 {
-
 }
 
 void QhColorPickerPrivate::init()
@@ -106,18 +99,14 @@ void QhColorPickerPrivate::init()
 
     setColor(Qt::red);
 
-    connect(buttonGroup, QOverload<QAbstractButton *, bool>::of(&QButtonGroup::buttonToggled),
-        this, &QhColorPickerPrivate::onButtonToggled);
-    connect(lineEditColor, &QLineEdit::textChanged,
-        this, &QhColorPickerPrivate::onEditColorTextChanged);
-    connect(alphaSlider, &QhAlphaSlider::alphaChanged,
-        this, &QhColorPickerPrivate::onAlphaChanged);
-    connect(svPanel, &QhSVPanel::selectedColorChanged,
-        this, &QhColorPickerPrivate::onSVSelectedColorChanged);
-    connect(hueSlider, &QhHueSlider::hueChanged,
-        this, &QhColorPickerPrivate::onHueChanged);
-    connect(gradientSlider, &QhGradientSlider::selectedColorChanged,
-            this, &QhColorPickerPrivate::onGradientSelectedColorChanged);
+    connect(buttonGroup, QOverload<QAbstractButton *, bool>::of(&QButtonGroup::buttonToggled), this,
+        &QhColorPickerPrivate::onButtonToggled);
+    connect(lineEditColor, &QLineEdit::textChanged, this, &QhColorPickerPrivate::onEditColorTextChanged);
+    connect(alphaSlider, &QhAlphaSlider::alphaChanged, this, &QhColorPickerPrivate::onAlphaChanged);
+    connect(svPanel, &QhSVPanel::selectedColorChanged, this, &QhColorPickerPrivate::onSVSelectedColorChanged);
+    connect(hueSlider, &QhHueSlider::hueChanged, this, &QhColorPickerPrivate::onHueChanged);
+    connect(gradientSlider, &QhGradientSlider::selectedColorChanged, this,
+        &QhColorPickerPrivate::onGradientSelectedColorChanged);
 
     buttonMonochrome->setChecked(true);
 }
@@ -147,9 +136,11 @@ void QhColorPickerPrivate::setColor(const QColor &color)
     lineEditAlpha->setText(QString::number((int)(color.alphaF() * 100.0f)));
     selectedColor = color;
 
-    labelColor->setStyleSheet(
-        QString("border: 1px solid #E6E6E6; background: rgba(%1, %2, %3, %4);")
-            .arg(color.red()).arg(color.green()).arg(color.blue()).arg(color.alpha()));
+    labelColor->setStyleSheet(QString("border: 1px solid #E6E6E6; background: rgba(%1, %2, %3, %4);")
+                                  .arg(color.red())
+                                  .arg(color.green())
+                                  .arg(color.blue())
+                                  .arg(color.alpha()));
 
     // 透明度
     alphaSlider->setColor(color);

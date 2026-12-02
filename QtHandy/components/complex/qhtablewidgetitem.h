@@ -35,13 +35,19 @@ public:
     int size() const;
 
     /// @brief 补齐剩余的大小，只有一个有效
-    bool isFillRemaiSize() const;
+    bool isFillRemainSize() const;
 
     /// @brief qt item
     QTableWidgetItem *item() const;
 
     /// @brief 表头自定义item
     QhHeaderViewItem *hitem() const;
+
+    /// @brief 自定义数据
+    QVariant customData() const;
+
+    /// @brief 设置自定义数据
+    void setCustomData(const QVariant &data);
 
 protected:
     void setIndex(int index);

@@ -10,7 +10,7 @@ QhTableWidgetItem::QhTableWidgetItem(const QString &name, int size, bool bFillRe
 {
     d->name = name;
     d->size = size;
-    d->bFillRemaiSize = bFillRemaiSize;
+    d->bFillRemainSize = bFillRemaiSize;
 }
 
 QhTableWidgetItem::QhTableWidgetItem(const QString &name, int size, QTableWidgetItem *item, bool bFillRemaiSize) :
@@ -18,7 +18,7 @@ QhTableWidgetItem::QhTableWidgetItem(const QString &name, int size, QTableWidget
 {
     d->name = name;
     d->size = size;
-    d->bFillRemaiSize = bFillRemaiSize;
+    d->bFillRemainSize = bFillRemaiSize;
     d->item = item;
 }
 
@@ -27,7 +27,7 @@ QhTableWidgetItem::QhTableWidgetItem(const QString &name, int size, QhHeaderView
 {
     d->name = name;
     d->size = size;
-    d->bFillRemaiSize = bFillRemaiSize;
+    d->bFillRemainSize = bFillRemaiSize;
     d->hitem = item;
 }
 
@@ -50,9 +50,9 @@ int QhTableWidgetItem::size() const
     return d->size;
 }
 
-bool QhTableWidgetItem::isFillRemaiSize() const
+bool QhTableWidgetItem::isFillRemainSize() const
 {
-    return d->bFillRemaiSize;
+    return d->bFillRemainSize;
 }
 
 QTableWidgetItem *QhTableWidgetItem::item() const
@@ -68,4 +68,14 @@ QhHeaderViewItem *QhTableWidgetItem::hitem() const
 void QhTableWidgetItem::setIndex(int index)
 {
     d->index = index;
+}
+
+QVariant QhTableWidgetItem::customData() const
+{
+    return d->customData;
+}
+
+void QhTableWidgetItem::setCustomData(const QVariant &data)
+{
+    d->customData = data;
 }
