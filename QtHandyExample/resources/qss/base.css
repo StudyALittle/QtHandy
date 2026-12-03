@@ -185,24 +185,16 @@ QTableView QHeaderView QLabel
 QTableView QHeaderView::section
 {
     background: #F0F0F0;
-    font-weight: 500;
-    color: #000000;
+    font-weight: 500; color: #000000;
     border: none;
     height: 54px;
     padding-left: 8px;
 }
 QTableView::item
 {
-    border: none;
-    color: #333333;
-    border-bottom: 1px solid #B323AEC3;
-    outline: none;
-/*    padding-left: 8px;*/
-    height: 54px;
+    color: #333333; outline: none; background: #FFFFFF;
+    border-bottom: 1px solid #F0F0F0;
 }
-QTableView #FrozenTableFront::item,
-QTableView #FrozenTableBehind::item
-{ border-bottom: none; }
 QTableView::item:selected
 { color: blue; outline: none; }
 QTableView::item:focus

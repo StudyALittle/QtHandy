@@ -5,6 +5,7 @@
 #include <qhheaderviewitem.h>
 #include <qhheaderview.h>
 #include <qhwidgetzoom.h>
+#include <qhstyleditemdelegate.h>
 
 Qt::Alignment tableTextAlign()
 {
@@ -61,7 +62,8 @@ TableWidget::TableWidget(QWidget *parent) : QWidget(parent)
 {
     auto *ly = new QVBoxLayout(this);
     if (1) {
-        QMargins itemMgs(12, 8, 0, 8);
+        int paddingLeft = 12;
+        QMargins itemMgs(paddingLeft, 8, 0, 8);
         QMargins itemMgs2(0, 8, 0, 8);
         auto createLine = []() {
             auto *line = new QLabel;
@@ -99,6 +101,14 @@ TableWidget::TableWidget(QWidget *parent) : QWidget(parent)
         tableWidget->openFrozenTableBehind(1);
         initTableStyle(tableWidget);
 
+        auto *delegate = new QhStyledItemDelegate;
+        delegate->setPaddingLeft(paddingLeft);
+        delegate->setPaddingLeftColumns({2, 3, 4, 5, 6, 7});
+        tableWidget->setItemDelegate(delegate);
+
+        // tableWidget->setMouseTracking(true);
+        // tableWidget->viewport()->setMouseTracking(true);
+
         connect(tableWidget, &QhTableWidget::sortOrderChanged, this, &TableWidget::onSortOrderChanged);
         connect(tableWidget, &QhTableWidget::filterFinished, this, &TableWidget::onFilterFinished);
 
@@ -124,15 +134,15 @@ TableWidget::TableWidget(QWidget *parent) : QWidget(parent)
                         {{tr("北京"), 0}, {tr("四川省"), 1}, {tr("新疆维吾尔自治区"), 2}, {tr("河南省"), 3},
                             {tr("广东省"), 4}, {tr("上海"), 5}},
                         layoutItem)),
-                new QhTableWidgetItem(tr("身份证号码"), QhWidgetZoom::instance().calcZoomSize(200),
+                new QhTableWidgetItem(tr("身份证号码"), QhWidgetZoom::instance().calcZoomSize(260),
                     QhHeaderViewItem::createOrderFilterText(tr("请输入身份证号码"), layoutItem)),
-                new QhTableWidgetItem("", QhWidgetZoom::instance().calcZoomSize(150),
+                new QhTableWidgetItem("", QhWidgetZoom::instance().calcZoomSize(200),
                     labelAddLine(QhHeaderViewItem::createLabel(tr("住址"), Qt::AlignVCenter | Qt::AlignLeft), itemMgs),
                     true),
-                new QhTableWidgetItem("", QhWidgetZoom::instance().calcZoomSize(150),
+                new QhTableWidgetItem("", QhWidgetZoom::instance().calcZoomSize(100),
                     QhHeaderViewItem::createLabel(tr("操作"), Qt::AlignVCenter | Qt::AlignLeft, itemMgs)),
             },
-            true);
+            false);
         ly->addWidget(tableWidget);
 
         QList<TBData> datas;
@@ -210,6 +220,25 @@ void TableWidget::setTableData(QhTableWidget *tableWidget, const QList<TBData> &
     tableWidget->clearContents();
     tableWidget->setRowCount(datas.size());
 
+    auto createItemWidget = []() -> QWidget * {
+        auto *w = new QWidget;
+        auto *ly = new QHBoxLayout(w);
+        ly->setSpacing(8);
+        ly->setContentsMargins(12, 0, 0, 0);
+
+        auto *btn1 = new QPushButton(tr("编辑"));
+        auto *btn2 = new QPushButton(tr("删除"));
+
+        // 按钮样式参考资源文件[ main.css ]的[ 表格操作栏样式 ]
+        btn1->setObjectName("pushButtonEdit");
+        btn2->setObjectName("pushButtonDel");
+
+        ly->addWidget(btn1);
+        ly->addWidget(btn2);
+        ly->addStretch(1);
+        return w;
+    };
+
     for (int i = 0; i < datas.size(); ++i) {
         auto data = datas.at(i);
         int col = 0;
@@ -227,6 +256,7 @@ void TableWidget::setTableData(QhTableWidget *tableWidget, const QList<TBData> &
         tableWidget->setCellText(i, col++, data.province, tableTextAlign());
         tableWidget->setCellText(i, col++, data.idCard, tableTextAlign());
         tableWidget->setCellText(i, col++, data.addr, tableTextAlign());
+        tableWidget->setCellWidget(i, col++, createItemWidget());
 
         tableWidget->setRowHeight(i, QhWidgetZoom::instance().calcZoomSize(36));
     }

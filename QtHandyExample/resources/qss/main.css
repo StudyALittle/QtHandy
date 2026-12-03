@@ -24,3 +24,15 @@
 #ExampleWidget #labelBreadcrumb2,
 #ExampleWidget #labelBreadcrumbSeparator
 { color: #009AF7; }
+
+/* 表格操作栏样式 */
+QTableWidget #pushButtonEdit,
+QTableWidget #pushButtonDel
+{ border: none; padding: 0px; background: transparent; border-radius: 2px; }
+QTableWidget #pushButtonEdit
+{ color: blue; }
+QTableWidget #pushButtonDel
+{ color: red; }
+QTableWidget #pushButtonEdit:hover,
+QTableWidget #pushButtonDel:hover
+{ background: #F0F0F0; }

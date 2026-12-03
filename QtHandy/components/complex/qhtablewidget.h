@@ -98,6 +98,7 @@ signals:
     void filterFinished(int index, bool bFilter);
 
 protected:
+    // void paintEvent(QPaintEvent *event) override;
     void resizeEvent(QResizeEvent *e) override;
 
     QModelIndex moveCursor(CursorAction cursorAction, Qt::KeyboardModifiers modifiers) override;

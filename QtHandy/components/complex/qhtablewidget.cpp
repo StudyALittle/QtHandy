@@ -91,6 +91,8 @@ void QhTableWidget::openFrozenTableBehind(int columnCount)
     d->initFrozenTable(&(d->frozenTableBehind), columnCount);
     d->initFrozenTable();
     d->frozenTableBehind->setObjectName("FrozenTableBehind");
+
+    // d->frozenTableBehind->setStyleSheet("border: 1px solid red;");
 }
 
 QhHeaderViewItem *QhTableWidget::horizontalHeaderItemAt(int column)
@@ -167,6 +169,18 @@ void QhTableWidget::setHorizontalHeaderItems(const QList<QhTableWidgetItem *> &i
                 }
             }
 #endif
+            if (d->frozenTableFront) {
+                int colCnt = d->frozenTableFront->columnCount();
+                if (column < colCnt) {
+                    continue;
+                }
+            }
+            if (d->frozenTableBehind) {
+                int behindCol = d->columnToFrozenBehind(column);
+                if (behindCol >= 0) {
+                    continue;
+                }
+            }
             d->hHeaderView->setItem(column, item->hitem());
         }
     }
@@ -347,12 +361,19 @@ void QhTableWidget::updateColunmWidth()
 void QhTableWidget::resizeEvent(QResizeEvent *e)
 {
     QTableWidget::resizeEvent(e);
+
+    if (d->bFrozenTable)
+        return;
+
     d->updateItemSize();
     d->updateFrozenTableGeometry();
 }
 
 QModelIndex QhTableWidget::moveCursor(CursorAction cursorAction, Qt::KeyboardModifiers modifiers)
 {
+    if (d->bFrozenTable)
+        return QTableWidget::moveCursor(cursorAction, modifiers);
+
     QModelIndex current = QTableView::moveCursor(cursorAction, modifiers);
 
     if (d->frozenTableFront && cursorAction == MoveLeft && current.column() > 0 &&
@@ -372,10 +393,14 @@ QModelIndex QhTableWidget::moveCursor(CursorAction cursorAction, Qt::KeyboardMod
 
 void QhTableWidget::scrollTo(const QModelIndex &index, ScrollHint hint)
 {
-    if (index.column() > 0 || (d->frozenTableFront && !d->frozenTableFront->isVisible()))
-        QTableView::scrollTo(index, hint);
-    if (index.column() > 0 || (d->frozenTableBehind && !d->frozenTableBehind->isVisible()))
-        QTableView::scrollTo(index, hint);
+    if (d->bFrozenTable) {
+        QTableWidget::scrollTo(index, hint);
+    } else {
+        if (index.column() > 0 || (d->frozenTableFront && !d->frozenTableFront->isVisible()))
+            QTableView::scrollTo(index, hint);
+        if (index.column() > 0 || (d->frozenTableBehind && !d->frozenTableBehind->isVisible()))
+            QTableView::scrollTo(index, hint);
+    }
 }
 
 QhTableWidgetPrivate::QhTableWidgetPrivate(QhTableWidget *tbw) : tableWidget(tbw)
@@ -393,10 +418,16 @@ void QhTableWidgetPrivate::init()
     tableWidget->setHorizontalHeader(hHeaderView);
 
     tableWidget->horizontalScrollBar()->installEventFilter(this);
-    connect(tableWidget->horizontalScrollBar(), &QAbstractSlider::valueChanged, this,
-        [this](int) { updateOverlapFrozenTable(); });
-    connect(tableWidget->horizontalScrollBar(), &QAbstractSlider::rangeChanged, this,
-        [this](int, int) { updateOverlapFrozenTable(); });
+    connect(tableWidget->horizontalScrollBar(), &QAbstractSlider::valueChanged, this, [this](int) {
+        if (bFrozenTable)
+            return;
+        updateOverlapFrozenTable();
+    });
+    connect(tableWidget->horizontalScrollBar(), &QAbstractSlider::rangeChanged, this, [this](int, int) {
+        if (bFrozenTable)
+            return;
+        updateOverlapFrozenTable();
+    });
 }
 
 void QhTableWidgetPrivate::initFrozenTable()
@@ -445,6 +476,7 @@ void QhTableWidgetPrivate::initFrozenTable()
         connect(tableWidget->verticalScrollBar(), &QAbstractSlider::valueChanged,
             frozenTableBehind->verticalScrollBar(), &QAbstractSlider::setValue);
         frozenTableBehind->setVerticalScrollMode(QTableWidget::ScrollPerPixel);
+        tableWidget->verticalScrollBar()->installEventFilter(this);
     }
 
     tableWidget->setHorizontalScrollMode(QTableWidget::ScrollPerPixel);
@@ -490,13 +522,15 @@ void QhTableWidgetPrivate::updateItemSize()
             usedWidth += item->size();
         }
     }
+    int fillw = 0;
     if (bExceedAverageAdd) {
         int rw = w - usedWidth;
+        int tw = rw - fillRemainWidth;
+        int wcnt = tableWidget->columnCount() - hiddenCount - (frozenTableFront ? frozenTableFront->columnCount() : 0);
         if (rw > fillRemainWidth) {
-            avgAddWidth = (rw - fillRemainWidth) /
-                          (tableWidget->columnCount() - hiddenCount - (frozenTableFront ? frozenTableFront->columnCount() : 0)/* -
-                              (frozenTableBehind ? frozenTableBehind->columnCount() : 0)*/);
+            avgAddWidth = tw / wcnt;
         }
+        fillw = tw - (avgAddWidth * wcnt);
     }
 
     for (int col = 0; col < hItems.size(); ++col) {
@@ -507,18 +541,9 @@ void QhTableWidgetPrivate::updateItemSize()
         if (bExceedAverageAdd && avgAddWidth > 0) {
             if (frozenTableFront && col < frozenTableFront->columnCount()) {
                 tableWidget->setColumnWidth(col, item->size());
-            }
-#if 0
-            else if (!frozenTableBehind || columnToFrozenBehind(col) < 0) {
-                tableWidget->setColumnWidth(col, item->size() + avgAddWidth);
             } else {
-                tableWidget->setColumnWidth(col, item->size());
+                tableWidget->setColumnWidth(col, item->size() + avgAddWidth + (col == hItems.size() - 1 ? fillw : 0));
             }
-#else
-            else {
-                tableWidget->setColumnWidth(col, item->size() + avgAddWidth);
-            }
-#endif
         } else {
             if (item->isFillRemainSize()) {
                 int fw = w - usedWidth;
@@ -530,30 +555,7 @@ void QhTableWidgetPrivate::updateItemSize()
             }
         }
     }
-
     updateOverlapFrozenTable();
-
-#if 0
-    for (int col = 0; col < hItems.size(); ++col) {
-        auto &item = hItems[col];
-        item->setIndex(col);
-        if (!item->isFillRemainSize()) {
-            usedWidth += item->size();
-        }
-    }
-
-    for (int col = 0; col < hItems.size(); ++col) {
-        auto &item = hItems[col];
-        if (item->isFillRemainSize()) {
-            int fw = w - usedWidth;
-            if (fw < item->size())
-                fw = item->size();
-            tableWidget->setColumnWidth(col, fw);
-        } else {
-            tableWidget->setColumnWidth(col, item->size());
-        }
-    }
-#endif
 }
 
 void QhTableWidgetPrivate::updateFrozenTableGeometry(int behindWidth)
@@ -608,11 +610,13 @@ int QhTableWidgetPrivate::columnFromFrozenBehind(int column)
 
 bool QhTableWidgetPrivate::eventFilter(QObject *obj, QEvent *event)
 {
-    if (obj == tableWidget->horizontalScrollBar()) {
+    if (!bFrozenTable) {
         switch (event->type()) {
         case QEvent::Show:
         case QEvent::Hide:
-            updateOverlapFrozenTable();
+            if (obj == tableWidget->horizontalScrollBar())
+                updateOverlapFrozenTable();
+            updateFrozenTableGeometry();
             break;
         default:
             break;
@@ -623,6 +627,9 @@ bool QhTableWidgetPrivate::eventFilter(QObject *obj, QEvent *event)
 
 void QhTableWidgetPrivate::updateOverlapFrozenTable()
 {
+    if (bFrozenTable)
+        return;
+
     bool bOFront = false, bOBehind = false;
     if (frozenTableFront) {
         auto *sbar = tableWidget->horizontalScrollBar();

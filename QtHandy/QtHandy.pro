@@ -76,6 +76,7 @@ SOURCES += \
     components/complex/qhnavbaritem.cpp \
     components/complex/qhnavbarproxy.cpp \
     components/complex/qhpaging.cpp \
+    components/complex/qhstyleditemdelegate.cpp \
     components/complex/qhtablewidget.cpp \
     components/complex/qhtablewidgetitem.cpp \
     components/complex/qhtimepicker.cpp \
@@ -169,6 +170,8 @@ HEADERS += \
     components/complex/qhnavbarproxy.h \
     components/complex/qhpaging.h \
     components/complex/qhpaging_p.h \
+    components/complex/qhstyleditemdelegate.h \
+    components/complex/qhstyleditemdelegate_p.h \
     components/complex/qhtablewidget.h \
     components/complex/qhtablewidget_p.h \
     components/complex/qhtablewidgetitem.h \
