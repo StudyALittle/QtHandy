@@ -61,13 +61,13 @@ void QhDateTimePickerPrivate::init(bool bRange)
     editDateStart->leftWidget()->setVisible(false);
     editDateStart->rightWidget()->setVisible(false);
     editDateStart->setReadOnly(true);
-    editDateStart->setPlaceholderText("select date");
+    editDateStart->setPlaceholderText(tr("选择日期"));
 
     editTimeStart = new QhLineEdit;
     editTimeStart->leftWidget()->setVisible(false);
     editTimeStart->rightWidget()->setVisible(false);
     editTimeStart->setReadOnly(true);
-    editTimeStart->setPlaceholderText("select time");
+    editTimeStart->setPlaceholderText(tr("选择时间"));
 
     topLy->addWidget(editDateStart);
     topLy->addWidget(editTimeStart);
@@ -77,13 +77,13 @@ void QhDateTimePickerPrivate::init(bool bRange)
         editDateEnd->leftWidget()->setVisible(false);
         editDateEnd->rightWidget()->setVisible(false);
         editDateEnd->setReadOnly(true);
-        editDateEnd->setPlaceholderText("select date");
+        editDateEnd->setPlaceholderText(tr("选择日期"));
 
         editTimeEnd = new QhLineEdit;
         editTimeEnd->leftWidget()->setVisible(false);
         editTimeEnd->rightWidget()->setVisible(false);
         editTimeEnd->setReadOnly(true);
-        editTimeEnd->setPlaceholderText("select time");
+        editTimeEnd->setPlaceholderText(tr("选择时间"));
 
         topLy->addWidget(editDateEnd);
         topLy->addWidget(editTimeEnd);
@@ -121,8 +121,8 @@ void QhDateTimePickerPrivate::init(bool bRange)
     widgetBottom->setObjectName("WidgetBottom");
 
     auto *bottomLy = new QHBoxLayout(widgetBottom);
-    buttonOk = new QPushButton(tr("ok"));
-    buttonCancel = new QPushButton(tr("cancel"));
+    buttonOk = new QPushButton(tr("确定"));
+    buttonCancel = new QPushButton(tr("取消"));
     bottomLy->addStretch(1);
     bottomLy->addWidget(buttonCancel);
     bottomLy->addWidget(buttonOk);

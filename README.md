@@ -21,13 +21,14 @@
 | 类型   | 名称                                                              | 描述                                                                                                       | 状态               |
 | ---- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------- |
 | 窗口组件 | QhFramelessMainWindow<br>QhFramelessWidget<br>QhFramelessDialog | **无边框窗口**<br>1.拖动拉伸都是系统级别的；<br>2.目前存在部分瑕疵：<br> 1）windows可拉伸时底部会有一个像素的丢失;<br> 2）由于linux版本太多，可能需要更具实际情况调整； | 完成               |
+| 窗口组件 | QhPushButton [示例图](#UI_BUTTON)                                | **按钮**                                                                               | 完成               |
 | 窗口组件 | QhCheckBox                                                      | **复选框**（可以锁住状态，界面点击时不切换状态）                                                                               | 完成               |
 | 窗口组件 | QhComboBox                                                      | **下拉框**（可以限制鼠标滚轮切换值）                                                                                     | 完成               |
 | 窗口组件 | QhLabel [示例图](#UI_LABEL)                                        | **文本标签**（支持换行、省略号显示、必填项符号“*”）                                                                            | 完成               |
 | 窗口组件 | QhLineEdit [示例图](#UI_LINEEDIT)                                  | **行编辑器**（支持图标、输入校验、输入长度限制等）                                                                              | 完成               |
 | 窗口组件 | QhLineEditDateTime [示例图](#UI_DATETIME)                          | **日期时间行编辑器**                                                                                             | 完成               |
 | 窗口组件 | QhProgressBar [示例图](#UI_PROGRESSBAR)                            | **进度条**（支持水平线性、圆形、仪表盘进度条）                                                                                | 完成               |
-| 窗口组件 | QhTableWidget                                                     | **表格**（支持复选框、表头筛选定制等）                                                                                | <mark>进行中</mark>               |
+| 窗口组件 | QhTableWidget  [示例图](#UI_TABLE)                                | **表格**（支持复选框、固定表头和表尾、表头筛选定制等）                                                                                | 完成               |
 | 窗口组件 | QhDateTimePicker [示例图](#UI_DATETIME)                            | **日志时间选择器控件**                                                                                            | 完成               |
 | 窗口组件 | QhTimePicker [示例图](#UI_PAGING)                                  | **时间选择器控件**                                                                                              | 完成               |
 | 窗口组件 | QhRadarChart [示例图](#UI_RADARCHART)                              | **雷达图**（目前主要支持数据分布样式）                                                                                    | 完成               |
@@ -50,10 +51,15 @@
 
 <span id="UI_DATETIME"></span>
 
+<span id="UI_BUTTON"></span>
+#### 按钮
+示例图 <br>
+<img src="docs/Images/buttons.png" title="" alt="logo" width="800">
+
 #### 日期时间
 
 示例图(样式可以通过qss修改) <br>
-<img src="docs/Images/datetimepicker.png" title="" alt="logo" width="407">
+<img src="docs/Images/datetimepicker.png" title="" alt="logo" width="800">
 
 <span id="UI_PAGING"></span>
 
@@ -82,19 +88,20 @@
 
 #### 行编辑器
 
-<img title="" src="docs/Images/lineedit.png" alt="logo" width="437">
+<img title="" src="docs/Images/lineedit.png" alt="logo" width="800">
 
 <span id="UI_PROGRESSBAR"></span>
-
 #### 进度条
-
 <img src="docs/Images/progressbar.png" title="" alt="logo" width="677">
 
 <span id="UI_RADARCHART"></span>
-
 #### 雷达图
-
 <img src="docs/Images/radarchart.png" title="" alt="logo" width="447">
+
+<span id="UI_TABLE"></span>
+#### 表格
+<img src="docs/Images/table.png" title="" alt="logo" width="800">
+<img src="docs/Images/table2.png" title="" alt="logo" width="800">
 
 ## 使用
 

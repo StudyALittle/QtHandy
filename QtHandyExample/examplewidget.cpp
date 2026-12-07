@@ -65,8 +65,9 @@ QWidget *NavbarProxy::createItemWidget(int level, QhNavbarItem *item)
         btn->iconRight()->setVisible(false);
         btn->iconLeft()->setFixedWidth(16);
     }
-    btn->layout()->setContentsMargins(12, 2, 12, 2);
-    btn->setFixedHeight(36);
+    btn->layout()->setSpacing(12);
+    btn->layout()->setContentsMargins(24, 6, 24, 6);
+    btn->setFixedHeight(48);
 
     // No need for the icon on the right side
     if (item->childItems().isEmpty() || level == 2) {
@@ -143,10 +144,10 @@ ExampleWidget::ExampleWidget(QWidget *parent) : QhFramelessWidget(parent)
 
     auto *buttonClose = new QhPushButton;
     buttonClose->setObjectName("buttonClose");
-    buttonClose->setFixedSize(16, 16);
+    buttonClose->setFixedSize(20, 20);
     auto *buttonMin = new QhPushButton;
     buttonMin->setObjectName("buttonMin");
-    buttonMin->setFixedSize(16, 16);
+    buttonMin->setFixedSize(20, 20);
 
     connect(buttonClose, &QPushButton::clicked, this, [this]() { this->close(); });
     connect(buttonMin, &QPushButton::clicked, this, [this]() { this->showMinimized(); });
@@ -158,6 +159,7 @@ ExampleWidget::ExampleWidget(QWidget *parent) : QhFramelessWidget(parent)
     labelTitle->setObjectName("labelTitle");
     auto *widgetLeft = new QWidget;
     widgetLeft->setObjectName("widgetLeft");
+    widgetLeft->setMinimumWidth(200);
     auto *stackedWidget = new QStackedWidget;
     stackedWidget->setObjectName("stackedWidget");
     this->setStackedWidget(stackedWidget);
@@ -176,6 +178,8 @@ ExampleWidget::ExampleWidget(QWidget *parent) : QhFramelessWidget(parent)
     lyTitle->addStretch(1);
     lyTitle->addWidget(buttonMin);
     lyTitle->addWidget(buttonClose);
+    lyTitle->setSpacing(12);
+    lyTitle->setContentsMargins(24, 16, 24, 16);
 
     auto *lyBreadcrumb = new QHBoxLayout(widgetBreadcrumb);
     lyBreadcrumb->addWidget(m_labelBreadcrumb1);

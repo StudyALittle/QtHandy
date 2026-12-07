@@ -2,11 +2,13 @@
 #ExampleWidget
 { background: #F0F0F0; }
 #ExampleWidget #widgetTitle
-{ background: #FFFFFF; border-bottom: 1px solid #797979; }
+{ background: #FFFFFF; border-bottom: 1px solid #C9C9C9; }
 #ExampleWidget #widgetLeft,
 #ExampleWidget #widgetBreadcrumb,
-#ExampleWidget #stackedWidget
-{ background: #FFFFFF; }
+#ExampleWidget #stackedWidget,
+#ExampleWidget #stackedWidget QScrollArea,
+#ExampleWidget #stackedWidget QScrollArea .QWidget
+{ background: #FFFFFF; border: none; }
 #ExampleWidget #labelTitle
 { font-size: 18px; color: #000000; font-weight: 600; }
 #ExampleWidget #buttonClose,

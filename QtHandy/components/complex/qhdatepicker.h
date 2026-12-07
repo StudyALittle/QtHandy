@@ -24,19 +24,19 @@ class QTHANDY_EXPORT QhDatePicker: public QhFloating
 public:
     struct TNames
     {
-        QString year = tr("year");
-        QString month = tr("month");
-        QString day = tr("day");
+        QString year = tr("年");
+        QString month = tr("月");
+        QString day = tr("日");
 
         struct Week
         {
-            QString monday = tr("mon");
-            QString tuesday = tr("tues");
-            QString wednesday = tr("wednes");
-            QString thursday = tr("thurs");
-            QString friday = tr("fri");
-            QString saturday = tr("satur");
-            QString sunday = tr("sun");
+            QString monday = tr("一");
+            QString tuesday = tr("二");
+            QString wednesday = tr("三");
+            QString thursday = tr("四");
+            QString friday = tr("五");
+            QString saturday = tr("六");
+            QString sunday = tr("日");
         };
         Week week;
     };

@@ -1,4 +1,4 @@
-#include "qhloadingbutton.h"
+﻿#include "qhloadingbutton.h"
 #include "qhloadingbutton_p.h"
 #include <QHBoxLayout>
 
@@ -25,18 +25,80 @@ QhSpin *QhLoadingButton::spinLeft()
 
 void QhLoadingButton::start(int ms)
 {
+    d->delayTime = 0;
+    startSpin(ms);
+}
+
+void QhLoadingButton::startDelay(int delayTime, int minDisplayTime, int ms)
+{
+    d->delayTime = delayTime;
+    d->minDisplayTime = minDisplayTime;
+    d->spinTime = ms;
+
+    if (d->delayTime <= 0) {
+        start(ms);
+    } else {
+        setSpinState(WaitSpin);
+        d->timer.start(delayTime);
+    }
+}
+
+void QhLoadingButton::stop(bool bImageMode)
+{
+    d->bImageModeAtClose = bImageMode;
+    if (d->delayTime <= 0) {
+        stopSpin(d->bImageModeAtClose);
+        return;
+    }
+
+    if (d->spinState == Spinning) {
+        auto space = d->etimer.elapsed();
+        if (space >= d->minDisplayTime) {
+            stopSpin(d->bImageModeAtClose);
+        } else {
+            // 重新定时关闭
+            d->timer.start(d->minDisplayTime - space);
+        }
+    } else {
+        stopSpin(d->bImageModeAtClose);
+    }
+}
+
+QhLoadingButton::SpinState QhLoadingButton::spinState() const
+{
+    return d->spinState;
+}
+
+void QhLoadingButton::setSpinState(SpinState state)
+{
+    if (d->spinState == state)
+        return;
+
+    auto oldState = d->spinState;
+    d->spinState = state;
+    emit spinStateChanged(d->spinState, oldState);
+}
+
+void QhLoadingButton::startSpin(int ms)
+{
     this->setImageMode(true);
     this->iconRight()->setVisible(false);
     spinLeft()->start(ms);
+
+    setSpinState(Spinning);
 }
 
-void QhLoadingButton::stop()
+void QhLoadingButton::stopSpin(bool bImageMode)
 {
-    this->setImageMode(false);
+    this->setImageMode(bImageMode);
     spinLeft()->stop();
+    setSpinState(SpinClosed);
+    if (d->timer.isActive())
+        d->timer.stop();
 }
 
-QhLoadingButtonPrivate::QhLoadingButtonPrivate(QhLoadingButton *p) : p(p)
+QhLoadingButtonPrivate::QhLoadingButtonPrivate(QhLoadingButton *loading)
+    : loading(loading)
 {
 }
 
@@ -46,14 +108,29 @@ QhLoadingButtonPrivate::~QhLoadingButtonPrivate()
 
 void QhLoadingButtonPrivate::init()
 {
-    auto *hy = static_cast<QHBoxLayout *>(p->layout());
+    auto *hy = static_cast<QHBoxLayout *>(loading->layout());
     hy->setStretch(1, 0);
     hy->insertStretch(0, 1);
     hy->addStretch(1);
 
-    p->spinLeft()->setStyle(QhSpin::StyleDotSS);
-    p->spinLeft()->setFixedSize(12, 12);
-    p->spinLeft()->setMinWidth(4);
-    p->spinLeft()->setWidthRatio(0.2f);
-    p->textLabel()->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
+    loading->spinLeft()->setStyle(QhSpin::StyleDotSS);
+    loading->spinLeft()->setFixedSize(12, 12);
+    loading->spinLeft()->setMinWidth(4);
+    loading->spinLeft()->setWidthRatio(0.2f);
+    loading->spinLeft()->setStopDraw(false);
+    loading->textLabel()->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
+
+    timer.setSingleShot(true);
+    connect(&timer, &QTimer::timeout, this, &QhLoadingButtonPrivate::onTimeout);
+}
+
+void QhLoadingButtonPrivate::onTimeout()
+{
+    if (spinState == QhLoadingButton::WaitSpin) {
+        etimer.start();
+        loading->startSpin(spinTime);
+        loading->setSpinState(QhLoadingButton::Spinning);
+    } else if (spinState == QhLoadingButton::Spinning) {
+        loading->stopSpin(bImageModeAtClose);
+    }
 }

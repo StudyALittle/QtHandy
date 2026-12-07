@@ -30,6 +30,7 @@ public:
         QColor color; // 颜色
     };
 
+    bool bStopDraw = true;
     QTimer timer;                 // 旋转定时器
     QVector<DotCircle> dotCircle; // 圆点的位置信息
 

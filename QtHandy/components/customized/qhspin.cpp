@@ -63,6 +63,12 @@ void QhSpin::setMinWidth(int minw)
     this->update();
 }
 
+void QhSpin::setStopDraw(bool b)
+{
+    d->bStopDraw = b;
+    this->update();
+}
+
 void QhSpin::start(int ms)
 {
     d->timer.start(ms);
@@ -78,6 +84,10 @@ void QhSpin::stop()
 void QhSpin::paintEvent(QPaintEvent *e)
 {
     QLabel::paintEvent(e);
+
+    if (!d->timer.isActive() && !d->bStopDraw) {
+        return;
+    }
 
     if (d->style == StyleLabel)
         return;

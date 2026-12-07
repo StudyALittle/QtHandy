@@ -56,5 +56,14 @@
         <file>resources/imgs/button/order_asc.svg</file>
         <file>resources/imgs/button/order_def.svg</file>
         <file>resources/imgs/button/order_desc.svg</file>
+        <file>resources/imgs/icon/edit.svg</file>
+        <file>resources/imgs/icon/edit_hover.svg</file>
+        <file>resources/imgs/icon/edit_pressed.svg</file>
+        <file>resources/imgs/icon/search.svg</file>
+        <file>resources/imgs/icon/search_cancel.svg</file>
+        <file>resources/imgs/icon/to_left.svg</file>
+        <file>resources/imgs/icon/to_next.svg</file>
+        <file>resources/imgs/icon/to_pre.svg</file>
+        <file>resources/imgs/icon/to_right.svg</file>
     </qresource>
 </RCC>

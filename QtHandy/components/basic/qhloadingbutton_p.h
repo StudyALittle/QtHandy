@@ -1,6 +1,8 @@
-#ifndef QHLOADINGBUTTON_P_H
+﻿#ifndef QHLOADINGBUTTON_P_H
 #define QHLOADINGBUTTON_P_H
 
+#include <QTimer>
+#include <QElapsedTimer>
 #include "qhloadingbutton.h"
 
 class QhLoadingButtonPrivate : public QObject
@@ -9,13 +11,24 @@ class QhLoadingButtonPrivate : public QObject
     Q_DISABLE_COPY(QhLoadingButtonPrivate)
 
 public:
-    QhLoadingButtonPrivate(QhLoadingButton *p);
+    QhLoadingButtonPrivate(QhLoadingButton *loading);
     ~QhLoadingButtonPrivate();
 
     void init();
 
+    QTimer timer;
+    QElapsedTimer etimer;
+    QhLoadingButton::SpinState spinState = QhLoadingButton::SpinClosed;
+    int delayTime = 0;
+    int minDisplayTime = 0;
+    int spinTime = 200;
+    bool bImageModeAtClose;
+
+public slots:
+    void onTimeout();
+
 private:
-    QhLoadingButton *p = nullptr;
+    QhLoadingButton *loading = nullptr;
 };
 
 #endif // QHLOADINGBUTTON_P_H

@@ -190,10 +190,10 @@ void QhDatePickerItemPrivate::init(bool bRange)
     /// top: year/month
     widgetTopYearMonth = new QWidget;
     widgetTopYearMonth->setObjectName("WidgetTopYearMonth");
-    buttonPreYear = new QPushButton("<<");
-    buttonPreMonth = new QPushButton("<");
-    buttonNextYear = new QPushButton(">>");
-    buttonNextMonth = new QPushButton(">");
+    buttonPreYear = new QPushButton;
+    buttonPreMonth = new QPushButton;
+    buttonNextYear = new QPushButton;
+    buttonNextMonth = new QPushButton;
     buttonYear = new QPushButton(tr("%1%2").arg(date.year()).arg(QhDatePicker::tnames().year));
     buttonMonth = new QPushButton(tr("%1%2").arg(date.month()).arg(QhDatePicker::tnames().month));
 
@@ -203,6 +203,11 @@ void QhDatePickerItemPrivate::init(bool bRange)
     buttonNextMonth->setObjectName("ButtonNextMonth");
     buttonYear->setObjectName("LButtonYear");
     buttonMonth->setObjectName("LButtonMonth");
+
+    buttonPreYear->setFixedSize(16, 16);
+    buttonPreMonth->setFixedSize(16, 16);
+    buttonNextYear->setFixedSize(16, 16);
+    buttonNextMonth->setFixedSize(16, 16);
 
     /// bottom QStackedWidget
     stackedWidget = new QStackedWidget;
@@ -303,6 +308,8 @@ void QhDatePickerItemPrivate::init(bool bRange)
     lyTop->addStretch(1);
     lyTop->addWidget(buttonNextMonth);
     lyTop->addWidget(buttonNextYear);
+    lyTop->setContentsMargins(12, 12, 12, 12);
+    lyTop->setSpacing(8);
 
     ly->addWidget(widgetTopYearMonth);
     ly->addWidget(stackedWidget, 1);

@@ -39,6 +39,7 @@ public slots:
 public:
     void createDatePicker();
     void createDateTimePicker();
+    QPoint calcPos(const QSize &size, const QPoint &pos);
 };
 
 #endif // QHLINEEDITDATETIME_P_H

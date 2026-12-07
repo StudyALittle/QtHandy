@@ -12,7 +12,10 @@ msvc {
 include($$PWD/../Global.pri)
 include($$PWD/../QtHandy/QtHandyLib.pri)
 
+INCLUDEPATH += component
+
 SOURCES += \
+    component/generalwidget.cpp \
     example/buttonwidget.cpp \
     example/checkboxwidget.cpp \
     example/datetimewidget.cpp \
@@ -26,6 +29,7 @@ SOURCES += \
     main.cpp
 
 HEADERS += \
+    component/generalwidget.h \
     example/buttonwidget.h \
     example/checkboxwidget.h \
     example/datetimewidget.h \

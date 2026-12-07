@@ -3,17 +3,24 @@
 #include <qhqssmanager.h>
 #include <qhlogger.h>
 #include <qhstyle.h>
+#include <qhbaseuiconfig.h>
+#include <qhwidgetzoom.h>
+#include <qhfileutil.h>
 #include "examplewidget.h"
 
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
-    /// logger
+    // 加载配置
+    QhBaseUIConfig::instance().load();
+
+    // 日志功能
 #if 1
+    // 自定义日志子模块
     enum LMode { LOGModeSub = LoggerMCustom + 1 };
 
-    /// Enable main module log by default
+    // 默认启用主模块日志 Enable main module log by default
     {
         QhLoggerConfig logConfig;
         logConfig.bStart = true;
@@ -21,7 +28,7 @@ int main(int argc, char *argv[])
         gHLOGgers->addModule()->start(logConfig, true);
     }
 
-    /// Add submodule log
+    // 添加子模块 Add submodule log
     {
         QhLoggerConfig logConfig;
         logConfig.bStart = true;
@@ -30,23 +37,52 @@ int main(int argc, char *argv[])
         gHLOGgers->addModule(LOGModeSub)->start(logConfig, false);
     }
 
-    /// The log is written to the main module
+    // 主模块写日志 The log is written to the main module
     HLOG_DEBUG("app start...");
     qDebug() << "app start";
 
-    /// Write logs to sub-modules
+    /// 子模块写日志 Write logs to sub-modules
     HLOGMD_INFO(LOGModeSub, "sub mode message");
     HLOGMD_INFO(LOGModeSub, "sub mode message 2");
 #endif
 
-    a.setFont(QFont("微软雅黑", 10));
+#if 0
+    // 界面缩放功能初始化
+    qreal zoom = QhWidgetZoom::instance().defaultScreenZoom();
+    HLOG_INFO(QString("default screen zoom: %1").arg(zoom));
+    if (QhBaseUIConfig::instance().zoomWay() == Qh::Zoom_Off) {
+        QhWidgetZoom::instance().setEnableZoom(false);
+        HLOG_INFO("screen zoom off");
+    } else {
+        QhWidgetZoom::instance().setEnableZoom(true);
+        if (QhBaseUIConfig::instance().zoomWay() == Qh::Zoom_Custom) {
+            zoom = QhBaseUIConfig::instance().customZoom();
+            HLOG_INFO(QString("use custom screen zoom: %1").arg(zoom));
+        } else {
+            HLOG_INFO(QString("follow system default zoom: %1").arg(zoom));
+        }
+        QhWidgetZoom::instance().setZoom(zoom);
+    }
+#else
+    QhWidgetZoom::instance().setEnableZoom(true);
+    QhWidgetZoom::instance().setZoom(1.25);
+#endif
 
-    QhStyle::setQss({":/resources/qss/base.css", ":/resources/qss/datetime.css", ":/resources/qss/navbar.css",
-        ":/resources/qss/main.css"});
+#if 1
+    // 加载样式
+    QStringList qssFiles = {
+        ":/resources/qss/base.css", ":/resources/qss/datetime.css",
+        ":/resources/qss/navbar.css", ":/resources/qss/main.css"};
+    QString qss;
+    for (auto &fileName : qssFiles) {
+        qss.append(QhFileUtil::readFileText(fileName));
+    }
+    qss = QhWidgetZoom::instance().zoomQssPx(qss);
+    qApp->setStyleSheet(qss);
+#endif
 
     ExampleWidget w;
-    w.resize(1000, 600);
-    w.show();
+    w.showMaximized();
 
     auto ret = a.exec();
 

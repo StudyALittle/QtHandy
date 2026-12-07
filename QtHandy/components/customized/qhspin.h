@@ -53,10 +53,14 @@ public:
     /// @brief 设置最小宽度（圆点时，代表直径）
     void setMinWidth(int minw);
 
+    /// @brief 停止旋转是否还绘制停止状态
+    void setStopDraw(bool b);
+
     /// @brief 开始旋转
     void start(int ms = 200);
 
     /// @brief 停止旋转
+    /// @param bDraw：停止旋转是否还绘制停止状态
     void stop();
 
 protected:

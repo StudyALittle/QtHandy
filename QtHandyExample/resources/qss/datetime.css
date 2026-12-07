@@ -25,9 +25,22 @@ QhDatePicker #LButtonMonth,
 QhDatePicker #ButtonYear,
 QhDatePicker #ButtonMonth,
 QhDatePicker #ButtonWeek,
-QhDatePicker #ButtonDay { border: none; color: black; }
-QhDatePicker #ButtonDay:checked {background: blue; color: white; }
-QhDatePicker #ButtonDay[qstate="daterange"] {background: #F0F0F0; color: black;}
+QhDatePicker #ButtonDay { border: none; padding: 3px; border-radius: 4px; color: black; }
+QhDatePicker #ButtonDay:checked { background: #409EFF; color: white; }
+QhDatePicker #ButtonDay[qstate="daterange"] { background: #F0F0F0; color: black; }
+QhDatePicker #ButtonPreYear
+{ image: url(:/resources/imgs/icon/to_pre.svg); }
+QhDatePicker #ButtonPreMonth
+{ image: url(:/resources/imgs/icon/to_left.svg); }
+QhDatePicker #ButtonNextYear
+{ image: url(:/resources/imgs/icon/to_next.svg); }
+QhDatePicker #ButtonNextMonth
+{ image: url(:/resources/imgs/icon/to_right.svg); }
+QhDatePicker #ButtonPreYear:hover,
+QhDatePicker #ButtonPreMonth:hover,
+QhDatePicker #ButtonNextYear:hover,
+QhDatePicker #ButtonNextMonth:hover
+{ padding: 2px; background: #F0F0F0; }
 
 QhDatePicker #LButtonYear,
 QhDatePicker #LButtonMonth { font-weight: 700; }

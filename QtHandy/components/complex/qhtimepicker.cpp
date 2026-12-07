@@ -54,18 +54,18 @@ void QhTimePickerPrivate::init()
 
     createButtons();
 
-    currentTimeButton = new QPushButton(tr("current time"));
+    currentTimeButton = new QPushButton(tr("当前时间"));
     currentTimeButton->setObjectName("ButtonCurrentTime");
-    okButton = new QPushButton(tr("ok"));
+    okButton = new QPushButton(tr("确定"));
     okButton->setObjectName("ButtonOk");
-    cancelButton = new QPushButton(tr("cancel"));
+    cancelButton = new QPushButton(tr("取消"));
     cancelButton->setObjectName("ButtonCancel");
     bottomLy->addWidget(currentTimeButton);
     bottomLy->addStretch(1);
     bottomLy->addWidget(cancelButton);
     bottomLy->addWidget(okButton);
     bottomLy->setSpacing(8);
-    bottomLy->setContentsMargins(12, 6, 12, 6);
+    bottomLy->setContentsMargins(12, 12, 12, 12);
 
     connect(currentTimeButton, &QPushButton::clicked, this, [this]() {
         time = QTime::currentTime();

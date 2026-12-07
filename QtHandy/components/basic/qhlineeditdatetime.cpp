@@ -2,6 +2,7 @@
 #include "qhlineeditdatetime_p.h"
 #include <QLayout>
 #include "qhwidgetutil.h"
+#include "qhwidgetzoom.h"
 
 QhLineEditDateTime::QhLineEditDateTime(Type type, QWidget *parent):
     QhLineEdit(parent), d(new QhLineEditDateTimePrivate(this))
@@ -127,7 +128,7 @@ void QhLineEditDateTimePrivate::init()
         labelStart->setObjectName("LabelText");
         labelStart->setAlignment(Qt::AlignCenter);
 
-        labelTo = new QhLabel(tr("to"));
+        labelTo = new QhLabel(tr("至"));
         labelTo->setMouseTracking(true);
         labelTo->setObjectName("LabelTo");
 
@@ -153,28 +154,28 @@ void QhLineEditDateTimePrivate::init()
 
     switch (dtType) {
     case QhLineEditDateTime::Time: {
-        ptr->setPlaceholderText("select time");
+        ptr->setPlaceholderText(tr("选择时间"));
         break;
     }
     case QhLineEditDateTime::TimeRange: {
         break;
     }
     case QhLineEditDateTime::Date: {
-        ptr->setPlaceholderText("select date");
+        ptr->setPlaceholderText(tr("选择日期"));
         break;
     }
     case QhLineEditDateTime::DateRange: {
-        labelStart->setPlaceholderText(tr("start date"));
-        labelEnd->setPlaceholderText(tr("end date"));
+        labelStart->setPlaceholderText(tr("开始日期"));
+        labelEnd->setPlaceholderText(tr("结束日期"));
         break;
     }
     case QhLineEditDateTime::DateTime: {
-        ptr->setPlaceholderText("select datetime");
+        ptr->setPlaceholderText(tr("选择日期时间"));
         break;
     }
     case QhLineEditDateTime::DateTimeRange: {
-        labelStart->setPlaceholderText(tr("start datetime"));
-        labelEnd->setPlaceholderText(tr("end datetime"));
+        labelStart->setPlaceholderText(tr("开始日期时间"));
+        labelEnd->setPlaceholderText(tr("结束日期时间"));
         break;
     }
     default:
@@ -220,7 +221,8 @@ void QhLineEditDateTimePrivate::onOpenPicker()
 
         timePicker->setTime(dtRange.first.time());
         timePicker->resize(260, 400);
-        timePicker->open(ptr->mapToGlobal(QPoint(0, ptr->height())));
+        QhWidgetZoom::instance().zoomWidget(timePicker);
+        timePicker->open(calcPos(timePicker->size(), ptr->mapToGlobal(QPoint(0, ptr->height()))));
         break;
     }
     case QhLineEditDateTime::TimeRange: {
@@ -285,7 +287,8 @@ void QhLineEditDateTimePrivate::createDatePicker()
     });
 
     datePicker->adjustSize();
-    datePicker->open(ptr->mapToGlobal(QPoint(0, ptr->height())));
+    QhWidgetZoom::instance().zoomWidget(datePicker);
+    datePicker->open(calcPos(datePicker->size(), ptr->mapToGlobal(QPoint(0, ptr->height()))));
 }
 
 void QhLineEditDateTimePrivate::createDateTimePicker()
@@ -328,5 +331,22 @@ void QhLineEditDateTimePrivate::createDateTimePicker()
     });
 
     dateTimePicker->adjustSize();
-    dateTimePicker->open(ptr->mapToGlobal(QPoint(0, ptr->height())));
+    QhWidgetZoom::instance().zoomWidget(dateTimePicker);
+    dateTimePicker->open(calcPos(dateTimePicker->size(), ptr->mapToGlobal(QPoint(0, ptr->height()))));
+}
+
+QPoint QhLineEditDateTimePrivate::calcPos(const QSize &size, const QPoint &pos)
+{
+    QPoint newPos = pos;
+    // 获取屏幕宽高
+    QScreen *screen = QhWidgetUtil::screenUnderPoint(pos);
+    if (!screen)
+        return newPos;
+
+    auto scSize = screen->size();
+    if (pos.x() + size.width() > scSize.width())
+        newPos.setX(scSize.width() - size.width());
+    if (pos.y() + size.height() > scSize.height())
+        newPos.setY(scSize.height() - size.height());
+    return newPos;
 }
