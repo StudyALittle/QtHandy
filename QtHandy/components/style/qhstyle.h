@@ -85,6 +85,20 @@ public:
     static void setQss(const QStringList &qssFiles);
     static void setQss(QWidget *w, const QStringList &qssFiles);
 
+    /// @brief qss svg颜色替换
+    /// 示例：
+    ///     处理数据：image: url(:/image/user.svg[#FF0000])
+    ///     处理颜色后：image: url(/{处理颜色后生成的临时文件路径}/{唯一标识}.svg);
+    static QString qssReplaceSvgColor(const QString &qss);
+
+    /// @brief 清除qssReplaceSvgColor生成的svg文件（一般在退出主界面程序时调用）
+    static void clearQssReplaceSvgFile();
+
+    /// @brief qss 字体相关大小缩放
+    static QString qssZoomPx(const QString &qss, qreal zoom,
+        const QVector<QString> &replaceAttributes = {"font-size", "radius", "padding", "padding-left", "padding-right",
+            "padding-top", "padding-bottom", "min-height"});
+
     /// @brief string "0 0 0 0" or "0px 0px 0px 0px" to QMargins
     static QMargins stringToMargins(const QString &str);
 
@@ -117,6 +131,9 @@ public:
     /// @param rw: 圆环宽度
     static void drawIndicatorRing(
         QPainter *p, const QPointF &center, const QColor &color, qreal radius, qreal rw = 4.0f);
+
+protected:
+    static void replaceQssSize(const QString &replaceName, QString &qss, int fromEd, qreal factor);
 };
 
 #endif // QHSTYLE_H

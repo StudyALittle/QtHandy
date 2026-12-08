@@ -1,8 +1,10 @@
 ﻿# QtHandy
-
-**QT界面组件**：界面组件基于QtWidgets，该界面组件最大优势是可以通过接口或者styleSheet调整样式；<br>
-**QhLogger**：日志库，异步日志入队吞吐量百万级别，支持自定日志输出等；<br>
-**其他**：托盘功能（支持图标闪烁等）、单例程序、数据包装器等；<br>
+QtHandy封装了QT Widgets开发过程中常用的UI组件以及其他非UI功能。<br>
+**[QT界面组件]** 通过qss调整样式<br>
+**[QhLogger]** 日志库，异步日志入队吞吐量百万级别，支持自定日志输出等，便于记录界面日志<br>
+**[QhWidgetZoom]** 支持界面缩放，可以自定义界面缩放倍数<br>
+**[QSS]** qss的svg图片支持颜色设置，在.svg后面添加[#FF0000]，示例：url(:/resources/imgs/close.svg[#FF0000])<br>
+**[其他]** 托盘功能（支持图标闪烁等）、单例程序、数据包装器等；<br>
 
 - 目前测试的QT版本：Q5.12(Windows)、Q5.15(Windows)
 - 如果编译不通过，请根据QT版本自行修改
@@ -107,6 +109,67 @@
 
 1. QT编译成动态库的方式调用
 2. 用法可以参考Example或Test中的示例
+3. 示例代码：
+```
+int main(int argc, char *argv[])
+{
+    QApplication a(argc, argv);
+    
+    // 保证只能启动一个进程界面
+    if (!QhSingletonProcess::instance().bind("proccess_unique_code")) {
+        qInfo() << "Process is already running.";
+        QhSingletonProcess::instance().sendMessage(QhSingletonProcess::MT_Activated);
+        QhSingletonProcess::instance().unbind();
+        return 0;
+    }
+    
+    // 1）开启日志记录
+    QhLoggerConfig logConfig;
+    logConfig.bStart = true;
+    logConfig.storageDirectory = "/temp";
+    gHLOGgers->addModule()->start(logConfig, true);
+    // 2）使用宏定义写日志
+    HLOG_DEBUG("app start...");
+    // 3）记录QtDebug相关日志
+    qDebug() << "app start";
+    
+    // 启用界面缩放功能（高分辨率下，控制显示缩放大小）
+    QhWidgetZoom::instance().setEnableZoom(true);
+    QhWidgetZoom::instance().setZoom(1.25);
+    
+    // 设置样式
+    QString qss = readQss();
+    // 根据界面缩放，放大qss中对应的大小，保证缩放一致
+    qss = QhWidgetZoom::instance().zoomQssPx(qss);
+    // svg颜色替换，可以通过[#FF0000]控制svg颜色，示例：url(:/resources/imgs/close.svg[#FF0000]);
+    qss = QhStyle::qssReplaceSvgColor(qss);
+    qApp->setStyleSheet(qss);
+    
+    Widget w;
+    
+    // 当前界面启动后，再点击启动该界面时，不会创建新的的界面进程，而是激活当前界面进程
+    QObject::connect(&QhSingletonProcess::instance(), 
+        &QhSingletonProcess::receivedMessage, [&w](int type, const QString &data) {
+            if (type == QhSingletonProcess::MT_Activated) {
+                QhWidgetUtil::activateWindow(&w, w->oldWindowState());
+            }
+        });
+
+    w.show();
+    
+    auto ret = a.exec();
+    
+    // 退出程序时，清理资源
+    // 1）释放单利进程
+    QhSingletonProcess::instance().unbind();
+    // 2）清理临时生成qss的.svg图片
+    QhStyle::clearQssReplaceSvgFile();
+    // 3）释放日志资源    
+    gHLOGgers->deleteAllModules(true);
+    
+    return ret;
+}
+```
 
 ## 贡献
 

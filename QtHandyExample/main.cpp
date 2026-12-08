@@ -6,6 +6,8 @@
 #include <qhbaseuiconfig.h>
 #include <qhwidgetzoom.h>
 #include <qhfileutil.h>
+#include <qhimageutil.h>
+#include <qhstyle.h>
 #include "examplewidget.h"
 
 int main(int argc, char *argv[])
@@ -14,6 +16,11 @@ int main(int argc, char *argv[])
 
     // 加载配置
     QhBaseUIConfig::instance().load();
+
+    // QString testQss =
+    //     "QPushButton { color: red; image: url(:/resources/imgs/close.svg); }\n"
+    //     "#PushButton { color: red; image: url(:/resources/imgs/close.svg[#FF0000]); border: none; }";
+    // qDebug().noquote() << "OutQss:\n" << QhStyle::qssReplaceSvgColor(testQss);
 
     // 日志功能
 #if 1
@@ -70,9 +77,8 @@ int main(int argc, char *argv[])
 
 #if 1
     // 加载样式
-    QStringList qssFiles = {
-        ":/resources/qss/base.css", ":/resources/qss/datetime.css",
-        ":/resources/qss/navbar.css", ":/resources/qss/main.css"};
+    QStringList qssFiles = {":/resources/qss/base.css", ":/resources/qss/datetime.css", ":/resources/qss/navbar.css",
+        ":/resources/qss/main.css"};
     QString qss;
     for (auto &fileName : qssFiles) {
         qss.append(QhFileUtil::readFileText(fileName));
@@ -85,6 +91,8 @@ int main(int argc, char *argv[])
     w.showMaximized();
 
     auto ret = a.exec();
+
+    // QhStyle::clearQssReplaceSvgFile();
 
     HLOG_DEBUG("app stop...");
     gHLOGgers->deleteAllModules(true);

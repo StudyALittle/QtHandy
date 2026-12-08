@@ -3,7 +3,15 @@
 #include <QApplication>
 #include <QWidget>
 #include <QDebug>
+#include <QFile>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QUuid>
+#include <QDir>
+#include "qhimageutil.h"
 #include "qhfileutil.h"
+
+QList<QString> g_qhstyle_qssReplaceSvgFiles;
 
 QhStyle::QhStyle()
 {
@@ -25,6 +33,124 @@ void QhStyle::setQss(QWidget *w, const QStringList &qssFiles)
     QString qss;
     for (auto &fileName : qssFiles) qss.append(QhFileUtil::readFileText(fileName));
     w->setStyleSheet(qss);
+}
+
+QString QhStyle::qssReplaceSvgColor(const QString &qss)
+{
+    QString newQss;
+    int lastPos = 0;
+
+    // QPushButton { image: url(:/image/user.svg[#FF0000]); }
+    QRegularExpression re(R"(url\(\s*([^)]+?)\s*\))");
+    QRegularExpressionMatchIterator it = re.globalMatch(qss);
+
+    while (it.hasNext()) {
+        QRegularExpressionMatch match = it.next();
+        newQss += qss.mid(lastPos, match.capturedStart() - lastPos);
+
+        QString content = match.captured(1);
+        // qDebug() << "捕获内容:" << content;
+
+        // 匹配 url(:/image/user.svg[#FF0000])
+        QRegularExpression innerRe(R"(^(.+?)\s*\[\s*(#[0-9A-Fa-f]{3,8})\s*\]$)");
+        QRegularExpressionMatch innerMatch = innerRe.match(content);
+        if (innerMatch.hasMatch()) {
+            QString path = innerMatch.captured(1);  // ":/image/user.svg"
+            QString color = innerMatch.captured(2); // "#FF0000"
+            // qDebug() << "  路径:" << path;
+            // qDebug() << "  颜色:" << color;
+
+            QString newDir = QString("%1/%2/qss_replace_svgs")
+                                 .arg(QStandardPaths::writableLocation(QStandardPaths::TempLocation),
+                                     QApplication::applicationName());
+            QDir dir(newDir);
+            if (!dir.exists()) {
+                dir.mkpath(newDir);
+            }
+
+            QString colorName = color;
+            colorName.remove("#");
+            QString name = path;
+            name.replace("/", "_");
+            name.replace("\\", "_");
+            name.replace(":", "");
+            name.replace(".svg", "");
+            if (name.startsWith("_"))
+                name.remove(0, 1);
+            // path: /{temp_path}/image_user_FF0000.svg
+            QString newPath = QString("%1/%2_%3.svg").arg(newDir, name, colorName);
+
+            if (g_qhstyle_qssReplaceSvgFiles.contains(newPath) ||
+                QhImageUtil::svgReplaceColor(path, newPath, QColor(color))) {
+                newQss += QString("url(%1)").arg(newPath);
+                if (!g_qhstyle_qssReplaceSvgFiles.contains(newPath))
+                    g_qhstyle_qssReplaceSvgFiles.append(newPath);
+            } else {
+                newQss += QString("url(%1)").arg(path);
+            }
+        } else {
+            newQss += QString("url(%1)").arg(content);
+        }
+        lastPos = match.capturedEnd();
+    }
+
+    newQss += qss.mid(lastPos);
+    return newQss;
+}
+
+void QhStyle::clearQssReplaceSvgFile()
+{
+    for (auto &fileName : g_qhstyle_qssReplaceSvgFiles) {
+        QFile::remove(fileName);
+    }
+}
+
+QString QhStyle::qssZoomPx(const QString &qss, qreal zoom, const QVector<QString> &replaceAttributes)
+{
+    if (qAbs(zoom - 1) <= 0.000001)
+        return qss;
+
+    QString newQss = qss;
+    for (auto &attr : replaceAttributes) {
+        replaceQssSize(attr, newQss, -1, zoom);
+    }
+    return newQss;
+}
+
+void QhStyle::replaceQssSize(const QString &replaceName, QString &qss, int fromEd, qreal factor)
+{
+    // "aa:xx;"
+    // "xxxxx; font-size: 12px;"
+    int lidx = qss.lastIndexOf(replaceName + ":", fromEd);
+    if (lidx < 0)
+        return;
+
+    int lidxBg = qss.indexOf(":", lidx);
+    int lidxEd = qss.indexOf(";", lidx);
+    if (lidxEd >= 0 && lidxBg >= 0) {
+        QString value = qss.mid(lidxBg + 1, lidxEd - lidxBg - 1).trimmed();
+        QStringList strs = value.split(" ", QString::SkipEmptyParts);
+        QString rpText;
+        foreach (auto str, strs) {
+            qreal fpx = 0;
+            bool bPx = false;
+            if (str.endsWith("px")) {
+                str.remove("px");
+                bPx = true;
+            }
+
+            fpx = str.toInt();
+            int newPx = fpx * factor;
+
+            if (!rpText.isEmpty())
+                rpText.append(" ");
+            rpText.append(QString::number(newPx));
+            if (bPx)
+                rpText.append("px");
+        }
+        qss = qss.replace(lidxBg + 1, lidxEd - lidxBg - 1, rpText);
+    }
+    replaceQssSize(replaceName, qss, lidx - 1, factor);
 }
 
 QMargins QhStyle::stringToMargins(const QString &str)
