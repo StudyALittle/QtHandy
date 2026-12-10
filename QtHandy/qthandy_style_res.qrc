@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resource/qss/button.css</file>
+        <file>resource/qss/edit.css</file>
+    </qresource>
+</RCC>

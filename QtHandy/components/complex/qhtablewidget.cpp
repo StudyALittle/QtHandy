@@ -46,7 +46,7 @@ QTableWidget *QhTableWidget::frozenTableFront() const
 
 QhHeaderView *QhTableWidget::hHeaderViewFront() const
 {
-    return d->frozenTableFront->hHeaderView();
+    return d->frozenTableFront ? d->frozenTableFront->hHeaderView() : nullptr;
 }
 
 QTableWidget *QhTableWidget::frozenTableBehind() const
@@ -56,7 +56,7 @@ QTableWidget *QhTableWidget::frozenTableBehind() const
 
 QhHeaderView *QhTableWidget::hHeaderViewBehind() const
 {
-    return d->frozenTableBehind->hHeaderView();
+    return d->frozenTableBehind ? d->frozenTableBehind->hHeaderView() : nullptr;
 }
 
 QhHeaderView *QhTableWidget::hHeaderView() const

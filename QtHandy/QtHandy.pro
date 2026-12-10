@@ -51,7 +51,6 @@ INCLUDEPATH += $$PWD/util
 SOURCES += \
     components/basic/qhcheckbox.cpp \
     components/basic/qhcombobox.cpp \
-    components/basic/qhflowlayout.cpp \
     components/basic/qhlabel.cpp \
     components/basic/qhlineedit.cpp \
     components/basic/qhlineeditdatetime.cpp \
@@ -62,6 +61,7 @@ SOURCES += \
     components/basic/qhradiobutton.cpp \
     components/basic/qhscrollbar.cpp \
     components/basic/qhslider.cpp \
+    components/basic/qhtextbrowser.cpp \
     components/basic/qhtextedit.cpp \
     components/basic/qhtooltip.cpp \
     components/chart/qhradarchart.cpp \
@@ -97,6 +97,7 @@ SOURCES += \
     components/framelesswindow/qhframelesswindow_unix.cpp \
     components/framelesswindow/qhframelesswindow_windows.cpp \
     components/framelesswindow/qhwidgetmoveresize.cpp \
+    components/framework/qhflowlayout.cpp \
     components/framework/qhpage.cpp \
     components/framework/qhpagemanager.cpp \
     components/framework/qhwidgetzoom.cpp \
@@ -127,8 +128,6 @@ HEADERS += \
     components/basic/qhcheckbox_p.h \
     components/basic/qhcombobox.h \
     components/basic/qhcombobox_p.h \
-    components/basic/qhflowlayout.h \
-    components/basic/qhflowlayout_p.h \
     components/basic/qhlabel.h \
     components/basic/qhlabel_p.h \
     components/basic/qhlineedit.h \
@@ -146,6 +145,8 @@ HEADERS += \
     components/basic/qhradiobutton.h \
     components/basic/qhscrollbar.h \
     components/basic/qhslider.h \
+    components/basic/qhtextbrowser.h \
+    components/basic/qhtextbrowser_p.h \
     components/basic/qhtextedit.h \
     components/basic/qhtextedit_p.h \
     components/basic/qhtooltip.h \
@@ -206,6 +207,8 @@ HEADERS += \
     components/framelesswindow/qhframelesswindow_p.h \
     components/framelesswindow/qhwidgetmoveresize.h \
     components/framelesswindow/qhwidgetmoveresize_p.h \
+    components/framework/qhflowlayout.h \
+    components/framework/qhflowlayout_p.h \
     components/framework/qhpage.h \
     components/framework/qhpage_p.h \
     components/framework/qhpagemanager.h \
@@ -254,3 +257,6 @@ unix {
 
 DISTFILES += \
     ../README.md
+
+RESOURCES += \
+    qthandy_style_res.qrc

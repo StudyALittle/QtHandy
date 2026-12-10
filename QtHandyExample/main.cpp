@@ -78,7 +78,7 @@ int main(int argc, char *argv[])
 #if 1
     // 加载样式
     QStringList qssFiles = {":/resources/qss/base.css", ":/resources/qss/datetime.css", ":/resources/qss/navbar.css",
-        ":/resources/qss/main.css"};
+        ":/resources/qss/main.css", ":/resources/qss/popup.css"};
     QString qss;
     for (auto &fileName : qssFiles) {
         qss.append(QhFileUtil::readFileText(fileName));

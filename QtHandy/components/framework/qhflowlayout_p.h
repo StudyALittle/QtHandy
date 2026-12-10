@@ -12,6 +12,8 @@ public:
     QhFlowLayoutPrivate();
     ~QhFlowLayoutPrivate();
 
+    QhFlowLayout::FlowType flowType = QhFlowLayout::Flow_Default;
+
     QList<QLayoutItem *> items;
     int hSpace;
     int vSpace;

@@ -80,6 +80,34 @@ public:
         SPS_Window,    // The widget is a window (i.e top level widget)
     };
 
+    // /// @brief 窗口类型
+    // enum WidgetType {
+    //     WT_Button,         // 按钮（包括Checkbox, RadioButton）
+    //     WT_Label,          // 标签
+    //     WT_Edit,           // 辑器(包括行编辑器、日期时间选择行编辑器、文本编辑器)
+    //     WT_ComboBox,       // 下拉框
+    //     WT_DateTimePicker, // 日期时间选择器
+    // };
+
+    // /// @brief 按钮样式（通过qss设置）
+    // enum ButtonStyle {
+    //     Button_Normal,      // 默认按钮
+    //     Button_Warning,     // 告警按钮
+    //     Button_Danger,      // 危险按钮
+    //     Button_Border,      // 边框按钮
+    //     Button_Text_Edit,   // 文本按钮编辑
+    //     Button_Text_Delete, // 文本按钮删除
+    // };
+
+    // /// @brief 标签样式（通过qss设置）
+    // enum LabelStyle {
+    //     Label_Assists,     // 辅助文字（比正常文字小）
+    //     Label_Normal,      // 正常文字
+    //     Label_Title,       // 标题
+    //     Label_Title_Small, // 小标题
+    //     Label_Title_Big,   // 大标题
+    // };
+
     QhStyle();
 
     static void setQss(const QStringList &qssFiles);

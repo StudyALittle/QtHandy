@@ -1,7 +1,6 @@
-﻿QhBasePopup
-{
-    background: white;
-}
+﻿/* 弹窗基础 */
+QhBasePopup
+{ background: white; }
 QhBasePopup #LabelIcon
 {
     min-width: 18px; max-width: 18px;
@@ -16,14 +15,11 @@ QhBasePopup #ButtonClose
     image: url(:/resources/imgs/btn_close.svg);
 }
 QhBasePopup #ButtonClose:hover
-{
-    background: #F0F0F0;
-}
+{ background: #F0F0F0; }
 
+/* 消息提示框 */
 QhMessageBox
-{
-    qproperty-pWidgetTitleSpace: 6;
-}
+{ qproperty-pWidgetTitleSpace: 6; }
 QhMessageBox #LabelIcon
 {
     min-width: 24px; max-width: 24px;
@@ -37,7 +33,6 @@ QhMessageBox #LabelIcon[qtype="Warning"]
 { image: url(:/resources/imgs/msg_warn.svg); }
 QhMessageBox #LabelIcon[qtype="Critical"]
 { image: url(:/resources/imgs/msg_error.svg); }
-
 QhMessageBox #LabelTitle
 {
     font-weight: 600;
@@ -47,6 +42,7 @@ QhMessageBox #ButtonClose {}
 QhMessageBox #ButtonCancel { color: gray }
 QhMessageBox #ButtonOk { color: blue; }
 
+/* 弹窗方式1 */
 PopupWay1
 {
     qproperty-pWidgetTitleSpace: 12;

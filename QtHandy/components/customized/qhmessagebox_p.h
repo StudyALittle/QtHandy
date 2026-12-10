@@ -4,7 +4,7 @@
 #include <QLabel>
 #include "qhmessagebox.h"
 
-class QhMessageBoxPrivate: public QObject
+class QhMessageBoxPrivate : public QObject
 {
     Q_OBJECT
 
@@ -12,10 +12,11 @@ class QhMessageBoxPrivate: public QObject
     Q_DECLARE_PUBLIC(QhMessageBox)
 
 public:
-    QhMessageBoxPrivate(QhMessageBox *q):
-        q_ptr(q) {}
+    QhMessageBoxPrivate(QhMessageBox *q) : q_ptr(q)
+    {
+    }
 
-    void init();
+    void init(QWidget *customContentWidget);
 
     QhMessageBox::Icon icon;
     QWidget *widgetContent = nullptr;

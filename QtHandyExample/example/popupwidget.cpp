@@ -2,16 +2,42 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QLabel>
+#include <QTextCursor>
+#include <QTextDocument>
+#include <QTextBlock>
+#include <qhtextbrowser.h>
 #include <qhlabel.h>
 #include <qhfloating.h>
-#include "qhmessagebox.h"
+#include <qhmessagebox.h>
+#include <qhwidgetzoom.h>
+#include "generalwidget.h"
 
 PopupWidget::PopupWidget(QWidget *parent) : QWidget(parent)
 {
+    auto createButton = [](const QString &name) -> QPushButton * {
+        QString style =
+            "QPushButton "
+            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: transparent; color: "
+            "#606266; }\n"
+            "QPushButton:hover"
+            "{ color: #66B1FF; border-color: #DCDFE6; background: #ECF5FF; }\n"
+            "QPushButton:pressed"
+            "{ border-color: #66B1FF; }";
+
+        auto *btn = new QPushButton(name);
+        btn->setStyleSheet(QhWidgetZoom::instance().zoomQssPx(style));
+        return btn;
+    };
+
     auto *ly = new QVBoxLayout(this);
+    ly->setSpacing(26);
     {
-        auto *btn = new QPushButton("FramelessWidget/PopupWay1");
-        connect(btn, &QPushButton::clicked, this, []() {
+        auto *gly = new QGridLayout;
+        gly->setVerticalSpacing(12);
+        auto *title = GeneralWidget::createGroupTitle(tr("无边框弹窗"), CODE_REFPOS);
+
+        auto *btnWay1 = createButton(tr("弹窗方式1"));
+        connect(btnWay1, &QPushButton::clicked, this, []() {
             PopupWay1 dlg("PopupWay1");
             dlg.initFramelessWindow(12);
             // dlg.setBorderWidth(1);
@@ -19,18 +45,12 @@ PopupWidget::PopupWidget(QWidget *parent) : QWidget(parent)
             dlg.setShadowWidth(8);
             dlg.exec();
         });
-        ly->addWidget(btn);
-    }
 
-    {
-        auto *btn = new QPushButton("FramelessWidget/PopupWay2");
-        connect(btn, &QPushButton::clicked, this, []() { PopupWay2::exec("PopupWay2"); });
-        ly->addWidget(btn);
-    }
+        auto *btnWay2 = createButton(tr("弹窗方式2"));
+        connect(btnWay2, &QPushButton::clicked, this, []() { PopupWay2::exec("PopupWay2"); });
 
-    {
-        auto *btn = new QPushButton("FramelessWidget/PopupWay3");
-        connect(btn, &QPushButton::clicked, this, []() {
+        auto *btnWay3 = createButton(tr("弹窗方式3"));
+        connect(btnWay3, &QPushButton::clicked, this, []() {
             QhBasePopup dlg(tr("Flexible content"));
             auto *widget = new QWidget;
             {
@@ -46,35 +66,37 @@ PopupWidget::PopupWidget(QWidget *parent) : QWidget(parent)
             dlg.initFramelessWindow();
             dlg.exec();
         });
-        ly->addWidget(btn);
+
+        gly->addWidget(title, 0, 0, 1, 3);
+        gly->addWidget(btnWay1, 1, 0);
+        gly->addWidget(btnWay2, 1, 1);
+        gly->addWidget(btnWay3, 1, 2);
+
+        gly->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 3);
+        ly->addLayout(gly);
     }
 
     {
         QhMessageBox::setRoundedBorder(12);
 
-        auto *btn = new QPushButton("QhMessageBox information");
-        connect(btn, &QPushButton::clicked, this,
+        auto *gly = new QGridLayout;
+        gly->setVerticalSpacing(12);
+        auto *title = GeneralWidget::createGroupTitle(tr("消息提示框"), CODE_REFPOS);
+
+        auto *btnInfo = createButton(tr("information"));
+        connect(btnInfo, &QPushButton::clicked, this,
             []() { QhMessageBox::information(nullptr, tr("test"), "This is a information message"); });
-        ly->addWidget(btn);
-    }
 
-    {
-        auto *btn = new QPushButton("QhMessageBox warning");
-        connect(btn, &QPushButton::clicked, this,
+        auto *btnWarn = createButton(tr("warning"));
+        connect(btnWarn, &QPushButton::clicked, this,
             []() { QhMessageBox::warning(nullptr, tr("test"), "This is a warning message"); });
-        ly->addWidget(btn);
-    }
 
-    {
-        auto *btn = new QPushButton("QhMessageBox critical");
-        connect(btn, &QPushButton::clicked, this,
+        auto *btnCritical = createButton(tr("critical"));
+        connect(btnCritical, &QPushButton::clicked, this,
             []() { QhMessageBox::critical(nullptr, tr("test"), "This is a critical message"); });
-        ly->addWidget(btn);
-    }
 
-    {
-        auto *btn = new QPushButton("QhMessageBox Custom display buttons");
-        connect(btn, &QPushButton::clicked, this, []() {
+        auto *btnCustom = createButton(tr("Custom display buttons"));
+        connect(btnCustom, &QPushButton::clicked, this, []() {
             auto btn = QhMessageBox::information(nullptr, tr("test"), "This is custom display buttons",
                 QhMessageBox::Buttons(QhMessageBox::ButtonOk | QhMessageBox::ButtonCancel));
             if (btn == QhMessageBox::ButtonOk) {
@@ -83,14 +105,63 @@ PopupWidget::PopupWidget(QWidget *parent) : QWidget(parent)
                 QhMessageBox::information(nullptr, tr("prompt"), "The \"cancel\" button has been clicked");
             }
         });
-        ly->addWidget(btn);
+
+        auto *btnTextBrowser = createButton(tr("Custom display content"));
+        connect(btnTextBrowser, &QPushButton::clicked, this, [btnTextBrowser]() {
+            auto *textBrowser = new QhTextBrowser;
+            // 设置自定义内容
+            textBrowser->setFixedSize(380, 200);
+            textBrowser->setOpenLinks(false);
+            textBrowser->setTextAlignment(Qt::AlignVCenter);
+            textBrowser->setStyleSheet("border: none; padding: 24px;");
+            textBrowser->append(R"(
+                <p style='text-align:center'>
+                    <span style="color:blue;font-weight:600;">提示: </span>
+                    这是一个<span style="color:black;font-weight:500;">自定义富文本</span>
+                    内容，点击
+                    <a href="action://more">[详情]</a>
+                    查看更多内容
+                </p>)");
+            // 设置文本行高
+            textBrowser->setLineHeight(150);
+
+            QhMessageBox dlg(textBrowser, nullptr);
+            dlg.setIcon(QhMessageBox::Information);
+            dlg.setTitle(tr("自定义内容"));
+            dlg.setButtons(QhMessageBox::ButtonOk);
+
+            connect(textBrowser, &QTextBrowser::anchorClicked, btnTextBrowser, [&dlg](const QUrl &url) {
+                if (url.scheme() == "action" && url.host() == "more") {
+                    dlg.reject();
+
+                    QhMessageBox::information(nullptr, tr("提示"), tr("点击自定义富文本中的【刷新】按钮后处理"));
+                }
+            });
+
+            dlg.exec();
+        });
+
+        gly->addWidget(title, 0, 0, 1, 6);
+        gly->addWidget(btnInfo, 1, 0);
+        gly->addWidget(btnWarn, 1, 1);
+        gly->addWidget(btnCritical, 1, 2);
+        gly->addWidget(btnCustom, 1, 3);
+        gly->addWidget(btnTextBrowser, 1, 4);
+
+        gly->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 5);
+        ly->addLayout(gly);
     }
 
+    // Floating
     {
-        auto *btn = new QPushButton("QhFloating");
-        connect(btn, &QPushButton::clicked, this, [btn]() {
+        auto *gly = new QGridLayout;
+        gly->setVerticalSpacing(12);
+        auto *title = GeneralWidget::createGroupTitle(tr("悬浮窗口"), CODE_REFPOS);
+
+        auto *btn1 = createButton(tr("悬浮窗"));
+        connect(btn1, &QPushButton::clicked, this, [btn1]() {
             auto *floating = new QhFloating;
-            connect(floating, &QhFloating::closed, [floating]() { floating->deleteLater(); });
+            connect(floating, &QhFloating::closed, btn1, [floating]() { floating->deleteLater(); });
 
             floating->setStyleSheet("QhFloating { background: white; }");
             {
@@ -98,19 +169,16 @@ PopupWidget::PopupWidget(QWidget *parent) : QWidget(parent)
                 ly->addWidget(new QhLabel(tr("Click outside the window or lose focus to close the interface")));
 
                 auto *btn = new QPushButton(tr("click close"));
-                connect(btn, &QPushButton::clicked, [floating]() { emit floating->closed(); });
+                connect(btn, &QPushButton::clicked, btn1, [floating]() { emit floating->closed(); });
                 ly->addWidget(btn);
             }
             // floating->setIgnoreWidgets({btn4});
             floating->adjustSize();
-            floating->open(btn->mapToGlobal(QPoint(0, btn->height())));
+            floating->open(btn1->mapToGlobal(QPoint(0, btn1->height())));
         });
-        ly->addWidget(btn);
-    }
 
-    {
-        auto *btn = new QPushButton("QhFloating (parent)");
-        connect(btn, &QPushButton::clicked, this, [this, btn]() {
+        auto *btn2 = createButton(tr("悬浮窗[基于父类显示]"));
+        connect(btn2, &QPushButton::clicked, this, [this, btn2]() {
             static QhFloating *floating = nullptr;
             if (floating)
                 return;
@@ -130,11 +198,17 @@ PopupWidget::PopupWidget(QWidget *parent) : QWidget(parent)
                 connect(btn, &QPushButton::clicked, btn, []() { emit floating->closed(); });
                 ly->addWidget(btn);
             }
-            floating->setIgnoreWidgets({btn});
+            floating->setIgnoreWidgets({btn2});
             floating->adjustSize();
-            floating->open(QPoint(btn->x(), btn->y() + btn->height()));
+            floating->open(QPoint(btn2->x(), btn2->y() + btn2->height()));
         });
-        ly->addWidget(btn);
+
+        gly->addWidget(title, 0, 0, 1, 3);
+        gly->addWidget(btn1, 1, 0);
+        gly->addWidget(btn2, 1, 1);
+
+        gly->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum), 0, 2);
+        ly->addLayout(gly);
     }
 
     ly->addStretch(1);

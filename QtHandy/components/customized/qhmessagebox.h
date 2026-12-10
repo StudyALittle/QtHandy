@@ -15,7 +15,7 @@
 
 class QhMessageBoxPrivate;
 
-class QTHANDY_EXPORT QhMessageBox: public QhBasePopup
+class QTHANDY_EXPORT QhMessageBox : public QhBasePopup
 {
     Q_OBJECT
 
@@ -29,29 +29,27 @@ public:
     };
 
     QhMessageBox(QWidget *parent = nullptr);
+    QhMessageBox(QWidget *contentWidget, QWidget *parent);
     ~QhMessageBox();
 
     static void setRoundedBorder(int borderRadius, int shadowWidth = 8);
 
     void setMessage(const QString &text);
+    void setIcon(Icon icon);
 
-    static Button question(QWidget *widget,
-        const QString &title, const QString &text, Buttons buttons = ButtonOk);
+    static Button question(QWidget *parent, const QString &title, const QString &text, Buttons buttons = ButtonOk);
 
-    static Button information(QWidget *widget,
-        const QString &title, const QString &text, Buttons buttons = ButtonOk);
+    static Button information(QWidget *parent, const QString &title, const QString &text, Buttons buttons = ButtonOk);
 
-    static Button warning(QWidget *widget,
-        const QString &title, const QString &text, Buttons buttons = ButtonOk);
+    static Button warning(QWidget *parent, const QString &title, const QString &text, Buttons buttons = ButtonOk);
 
-    static Button critical(QWidget *widget,
-        const QString &title, const QString &text, Buttons buttons = ButtonOk);
+    static Button critical(QWidget *parent, const QString &title, const QString &text, Buttons buttons = ButtonOk);
 
-    static Button message(Icon icon, QWidget *widget,
-        const QString &title, const QString &text, Buttons buttons = ButtonAll);
+    static Button message(
+        Icon icon, QWidget *parent, const QString &title, const QString &text, Buttons buttons = ButtonAll);
 
 protected:
-    virtual void init(Icon icon);
+    virtual void init();
 
 private:
     QhMessageBoxPrivate *d;
