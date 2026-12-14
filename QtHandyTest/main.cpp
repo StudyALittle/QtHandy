@@ -16,11 +16,26 @@
 
 //#define TEST_LOGGER
 
+void testA(QString &&str)
+{
+    // do
+}
+
+void testB(QString &&str)
+{
+    testA(std::move(str));
+}
+
+void testC(QString &&str)
+{
+    testB(std::move(str));
+}
+
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
-//    QssTest::testQssParser();
+    //    QssTest::testQssParser();
 
 #ifdef TEST_LOGGER
     TestLogger tlogger;
@@ -28,9 +43,9 @@ int main(int argc, char *argv[])
     return 0;
 #endif
 
-#if 0
+#if 1
     // qhpackdata
-    {
+    if (1) {
         QhDTWrapper<int> pd1;
         qDebug() << "PData 1 isValid: " << pd1.isValid();
         pd1 = 1;
@@ -55,6 +70,34 @@ int main(int argc, char *argv[])
         qDebug() << "PData 5 isValid: " << pd5.isValid();
         qDebug() << "PData 5 value: " << *(pd5.value());
     }
+
+    // 使用场景，查询参数
+    {
+        struct SearchParam {
+            QhDTWrapper<QString> name;
+            QhDTWrapper<int> age;
+            QhDTWrapper<int> sex;
+            QhDTWrapper<QString *> content;
+        };
+
+        SearchParam param;
+        param.name = "test";
+        param.age = 12;
+        param.content = new QString("Test content text....");
+
+        auto testQuery = [](SearchParam param) {
+            qDebug() << "Query params:";
+            if (param.name.isValid())
+                qDebug() << " name: " << param.name();
+            if (param.age.isValid())
+                qDebug() << " age: " << param.age();
+            if (param.sex.isValid())
+                qDebug() << " sex: " << param.sex();
+            if (param.content.isValid())
+                qDebug() << " content: " << *param.content();
+        };
+        testQuery(param);
+    }
 #endif
 
 #if 1
@@ -66,7 +109,7 @@ int main(int argc, char *argv[])
     }
 #endif
 
-#if 1
+#if 0
     QhScreenColorPicker w;
     w.show();
 #elif 1
@@ -90,13 +133,13 @@ int main(int argc, char *argv[])
     QhMComboBoxTest w;
     w.show();
 
-    QObject::connect(&QhSingletonProcess::instance(), &QhSingletonProcess::receivedMessage,
-            [&w](int type, const QString &data) {
-        qDebug() << "Message received:" << type << data;
-        if (type == QhSingletonProcess::MT_Activated) {
-            QhWidgetUtil::activateWindow(&w);
-        }
-    });
+    QObject::connect(
+        &QhSingletonProcess::instance(), &QhSingletonProcess::receivedMessage, [&w](int type, const QString &data) {
+            qDebug() << "Message received:" << type << data;
+            if (type == QhSingletonProcess::MT_Activated) {
+                QhWidgetUtil::activateWindow(&w);
+            }
+        });
 #elif 1
     TestWidgetTable w;
     w.show();
