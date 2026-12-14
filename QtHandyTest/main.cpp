@@ -1,5 +1,6 @@
 ﻿#include <QApplication>
 #include <QDebug>
+#include <QSharedPointer>
 #include <qhradarchart.h>
 #include <qhdtwrapper.h>
 #include <qhsingletonprocess.h>
@@ -45,6 +46,18 @@ int main(int argc, char *argv[])
 
 #if 1
     // qhpackdata
+    {
+        QSharedPointer<int> sptr = QSharedPointer<int>::create(5);
+        qDebug() << "sptr 1: " << *sptr.get();
+        *sptr.get() = 6;
+        qDebug() << "sptr 2: " << *sptr.get();
+
+        QhDTWrapper<int> wrap(5);
+        qDebug() << "wrap 1: " << wrap();
+        wrap = 6;
+        qDebug() << "wrap 2: " << wrap.value();
+    }
+
     if (1) {
         QhDTWrapper<int> pd1;
         qDebug() << "PData 1 isValid: " << pd1.isValid();

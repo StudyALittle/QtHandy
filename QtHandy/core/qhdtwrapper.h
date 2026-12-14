@@ -84,6 +84,7 @@ public:
     }
 
 private:
+#if 0
     // ptr
     template <typename U = T>
     typename std::enable_if<std::is_pointer<U>::value>::type initValue(U &val)
@@ -96,6 +97,7 @@ private:
     typename std::enable_if<!std::is_pointer<U>::value>::type initValue(U &)
     {
     }
+#endif
 
     // ptr
     template <typename U = T>
@@ -134,36 +136,40 @@ private:
     }
 
     bool _bValid;
-    T _value;
+    T _value{};
 };
 
 template <typename T>
 inline QhDTWrapper<T>::QhDTWrapper() : _bValid(false)
 {
-    initValue(_value);
+    // initValue(_value);
 }
 
 template <typename T>
 inline QhDTWrapper<T>::QhDTWrapper(const T &value)
 {
+    // initValue(_value);
     setValue(value);
 }
 
 template <typename T>
 inline QhDTWrapper<T>::QhDTWrapper(const QhDTWrapper<T> &that)
 {
+    // initValue(_value);
     setValue(that);
 }
 
 template <typename T>
 inline QhDTWrapper<T>::QhDTWrapper(T &&value)
 {
+    // initValue(_value);
     setValue(std::move(value));
 }
 
 template <typename T>
 inline QhDTWrapper<T>::QhDTWrapper(QhDTWrapper<T> &&that)
 {
+    // initValue(_value);
     setValue(std::move(that));
 }
 
