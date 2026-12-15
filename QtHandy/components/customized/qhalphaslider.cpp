@@ -3,17 +3,15 @@
 #include <QPainter>
 #include <QMouseEvent>
 #include <QtMath>
+#include <QPainterPath>
 #include "qhstyle.h"
 
-QhAlphaSliderPrivate::QhAlphaSliderPrivate(QhAlphaSlider *alphaSlider):
-    alphaSlider(alphaSlider)
+QhAlphaSliderPrivate::QhAlphaSliderPrivate(QhAlphaSlider *alphaSlider) : alphaSlider(alphaSlider)
 {
-
 }
 
 QhAlphaSliderPrivate::~QhAlphaSliderPrivate()
 {
-
 }
 
 void QhAlphaSliderPrivate::updateFromPos(const QPoint &pos)
@@ -42,24 +40,18 @@ void QhAlphaSliderPrivate::drawCheckerboard(QPainter *p, const QRectF &rect, int
         for (int col = 0; col < cols; ++col) {
             if ((row + col) % 2 == 0)
                 continue;
-            QRectF cell(
-                rect.left() + col * cellSize,
-                rect.top() + row * cellSize,
-                cellSize, cellSize);
+            QRectF cell(rect.left() + col * cellSize, rect.top() + row * cellSize, cellSize, cellSize);
             p->drawRect(cell);
         }
     }
 }
 
-QhAlphaSlider::QhAlphaSlider(QWidget *parent):
-    QWidget(parent), d(new QhAlphaSliderPrivate(this))
+QhAlphaSlider::QhAlphaSlider(QWidget *parent) : QWidget(parent), d(new QhAlphaSliderPrivate(this))
 {
-
 }
 
 QhAlphaSlider::~QhAlphaSlider()
 {
-
 }
 
 qreal QhAlphaSlider::alpha() const
@@ -95,8 +87,8 @@ void QhAlphaSlider::paintEvent(QPaintEvent *e)
 
     qreal circleRadius = (qreal)height() / 2.0f;
     qreal bgRadius = (height() - d->margin.top() - d->margin.bottom()) / 2.0f;
-    QRectF barRect(circleRadius, d->margin.top(),
-        width() - 2 * circleRadius, height() - d->margin.top() - d->margin.bottom());
+    QRectF barRect(
+        circleRadius, d->margin.top(), width() - 2 * circleRadius, height() - d->margin.top() - d->margin.bottom());
 
     // 底色（棋盘样式）
     QPainterPath barPath;

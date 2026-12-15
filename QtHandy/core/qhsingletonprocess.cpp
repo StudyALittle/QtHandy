@@ -9,11 +9,9 @@ QhSingletonProcess &QhSingletonProcess::instance()
     return g_singletonProcess;
 }
 
-QhSingletonProcess::QhSingletonProcess():
-    d(new QhSingletonProcessPrivate(this))
+QhSingletonProcess::QhSingletonProcess() : d(new QhSingletonProcessPrivate(this))
 {
-    connect(d.get(), &QhSingletonProcessPrivate::receivedMessage,
-        this, &QhSingletonProcess::receivedMessage);
+    connect(d.get(), &QhSingletonProcessPrivate::receivedMessage, this, &QhSingletonProcess::receivedMessage);
 }
 
 QhSingletonProcess::~QhSingletonProcess()
@@ -42,14 +40,12 @@ void QhSingletonProcess::sendMessage(MsgType type, const QString &data)
 }
 
 ////////////////////////////// QhSingletonProcessPrivate //////////////////////////////
-QhSingletonProcessPrivate::QhSingletonProcessPrivate(QhSingletonProcess *q):
-    q_ptr(q)
+QhSingletonProcessPrivate::QhSingletonProcessPrivate(QhSingletonProcess *q) : q_ptr(q)
 {
     m_server = new QhSingletonProcessServer(this);
     m_client = new QhSingletonProcessClient(this);
 
-    connect(m_server, &QhSingletonProcessServer::receivedMessage,
-            this, &QhSingletonProcessPrivate::receivedMessage);
+    connect(m_server, &QhSingletonProcessServer::receivedMessage, this, &QhSingletonProcessPrivate::receivedMessage);
 }
 
 QhSingletonProcessPrivate::~QhSingletonProcessPrivate()
@@ -87,7 +83,8 @@ bool QhSingletonProcessPrivate::bind(const QString &name)
         QhSingletonProcessMessage::RequestMsgItem item{QhSingletonProcess::MT_Confirm, QByteArray()};
         auto res = m_client->sendMessageToServer(item);
         if (res.code != 0) {
-            // sleep for a while, ensure that when two applications start at the same time, the previous one has already started successfully
+            // sleep for a while, ensure that when two applications start at the same time, the previous one has already
+            // started successfully
             QEventLoop eloop;
             QTimer::singleShot(300, this, [&eloop]() { eloop.exit(); });
             eloop.exec();
@@ -153,10 +150,8 @@ void QhSingletonProcessPrivate::sendMessage(int type, const QString &data)
 }
 
 ////////////////////////////// QhSingletonProcessServer //////////////////////////////
-QhSingletonProcessServer::QhSingletonProcessServer(QObject *parent):
-    QhSingletonProcessMessage(parent)
+QhSingletonProcessServer::QhSingletonProcessServer(QObject *parent) : QhSingletonProcessMessage(parent)
 {
-
 }
 
 QhSingletonProcessServer::~QhSingletonProcessServer()
@@ -168,7 +163,7 @@ QhSingletonProcessServer::~QhSingletonProcessServer()
     }
 }
 
-void QhSingletonProcessServer::setServerName(const QString & serveName)
+void QhSingletonProcessServer::setServerName(const QString &serveName)
 {
     m_serveName = serveName;
 }
@@ -203,26 +198,26 @@ void QhSingletonProcessServer::onNewConnection()
 
     // ready read
     connect(socket, &QLocalSocket::readyRead, this, &QhSingletonProcessServer::onReadyRead);
-    // destory 
+    // destory
     connect(socket, &QLocalSocket::disconnected, [=]() {
         socket->close();
         socket->deleteLater();
     });
-    // error, destory 
-#if (QT_VERSION < QT_VERSION_CHECK(6,0,0))
+    // error, destory
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
     connect(socket, QOverload<QLocalSocket::LocalSocketError>::of(&QLocalSocket::error),
-            [=](QLocalSocket::LocalSocketError) {
+        [=](QLocalSocket::LocalSocketError) {
 #else
     connect(socket, &QLocalSocket::errorOccurred, [=](QLocalSocket::LocalSocketError socketError) {
 #endif
-        socket->close();
-        socket->deleteLater();
-    });
+            socket->close();
+            socket->deleteLater();
+        });
 }
 
 void QhSingletonProcessServer::onReadyRead()
 {
-    auto *socket = static_cast<QLocalSocket*>(sender());
+    auto *socket = static_cast<QLocalSocket *>(sender());
     if (!socket)
         return;
 
@@ -230,8 +225,7 @@ void QhSingletonProcessServer::onReadyRead()
     auto msg = unpackMsg(m_serveName, data);
 
     // Reply to the message
-    auto ackMsg = packMsg(m_serveName, 
-        QhSingletonProcessMessage::RequestMsgItem{msg.type, QByteArray()});
+    auto ackMsg = packMsg(m_serveName, QhSingletonProcessMessage::RequestMsgItem{msg.type, QByteArray()});
     socket->write(ackMsg);
     socket->flush();
 
@@ -246,10 +240,8 @@ void QhSingletonProcessServer::onReadyRead()
 }
 
 ////////////////////////////// QhSingletonProcessClient //////////////////////////////
-QhSingletonProcessClient::QhSingletonProcessClient(QObject *parent):
-    QhSingletonProcessMessage(parent)
+QhSingletonProcessClient::QhSingletonProcessClient(QObject *parent) : QhSingletonProcessMessage(parent)
 {
-
 }
 
 QhSingletonProcessClient::~QhSingletonProcessClient()
@@ -261,7 +253,7 @@ QhSingletonProcessClient::~QhSingletonProcessClient()
     }
 }
 
-void QhSingletonProcessClient::setServerName(const QString & serveName)
+void QhSingletonProcessClient::setServerName(const QString &serveName)
 {
     m_serveName = serveName;
 }
@@ -283,16 +275,14 @@ QhSingletonProcessMessage::ResponseMsgItem QhSingletonProcessClient::sendMessage
     m_client->flush();
 
     // timeout handling
-    QTimer::singleShot(timeout, this, [this]() {
-        m_eloop.exit();
-    });
+    QTimer::singleShot(timeout, this, [this]() { m_eloop.exit(); });
     m_eloop.exec();
 
     disconnectFromServer();
     return m_responseMsg;
 }
 
-void QhSingletonProcessClient::sendMessageToServerAsync(const RequestMsgItem & item)
+void QhSingletonProcessClient::sendMessageToServerAsync(const RequestMsgItem &item)
 {
     if (!connectToServer())
         return;
@@ -342,24 +332,35 @@ void QhSingletonProcessClient::onReadyRead()
 }
 
 ////////////////////////////// QhSingletonProcessMessage //////////////////////////////
-QByteArray QhSingletonProcessMessage::packMsg(const QString &serverName, const QhSingletonProcessMessage::RequestMsgItem &item)
+QByteArray QhSingletonProcessMessage::packMsg(
+    const QString &serverName, const QhSingletonProcessMessage::RequestMsgItem &item)
 {
     QString strFlag;
     switch (item.type) {
-    case QhSingletonProcess::MT_Confirm:       { strFlag = "CONFIRM"; break; };
-    case QhSingletonProcess::MT_Activated: { strFlag = "ACTIVATED"; break; }
-    case QhSingletonProcess::MT_Custom:    { strFlag = "CUSTOM"; break; }
+    case QhSingletonProcess::MT_Confirm: {
+        strFlag = "CONFIRM";
+        break;
+    };
+    case QhSingletonProcess::MT_Activated: {
+        strFlag = "ACTIVATED";
+        break;
+    }
+    case QhSingletonProcess::MT_Custom: {
+        strFlag = "CUSTOM";
+        break;
+    }
     }
 
     return QString("%1#MSG:%2#%3").arg(serverName, strFlag, item.data).toLocal8Bit();
 }
 
-QhSingletonProcessMessage::ResponseMsgItem QhSingletonProcessMessage::unpackMsg(const QString &serveName, const QByteArray &_msg)
+QhSingletonProcessMessage::ResponseMsgItem QhSingletonProcessMessage::unpackMsg(
+    const QString &serveName, const QByteArray &_msg)
 {
     ResponseMsgItem msgItem;
     QString msg = QString::fromLocal8Bit(_msg);
 
-    auto strs = msg.split("#", QString::KeepEmptyParts);
+    auto strs = msg.split("#", Qt_SkipEmptyParts);
     if (strs.size() < 2 || strs.at(0) != serveName || !strs.at(1).startsWith("MSG:"))
         return msgItem;
 

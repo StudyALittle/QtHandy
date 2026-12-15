@@ -165,7 +165,7 @@ void QhProgressBar::paintEvent(QPaintEvent *e)
 
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing, true);
-    p.setRenderHint(QPainter::HighQualityAntialiasing, true);
+    // p.setRenderHint(QPainter::HighQualityAntialiasing, true);
     p.setRenderHint(QPainter::SmoothPixmapTransform, true);
 
     switch (d->type) {
@@ -531,17 +531,17 @@ void QhProgressBarPrivate::drawText(QPainter &p)
             int space = 12;
             auto rect = pBar->rect();
             QRect rectTop = QRect(rect.x(), rect.y(), rect.width(), rect.height() / 2 - space / 2);
-            QRect rectBottom = QRect(rect.x(), rect.y() + rect.height() / 2 + space / 2,
-                rect.width(), rect.height() / 2 - space / 2);
+            QRect rectBottom =
+                QRect(rect.x(), rect.y() + rect.height() / 2 + space / 2, rect.width(), rect.height() / 2 - space / 2);
 
             p.drawText(rectTop, Qt::AlignHCenter | Qt::AlignBottom, fixedText.isEmpty() ? text : fixedText);
 
-//            QPen pen;
-//            pen.setColor(Qt::red);
-//            p.setPen(pen);
-//            QFont font;
-//            font.setPixelSize(12);
-//            p.setFont(font);
+            //            QPen pen;
+            //            pen.setColor(Qt::red);
+            //            p.setPen(pen);
+            //            QFont font;
+            //            font.setPixelSize(12);
+            //            p.setFont(font);
             p.setFont(secondaryTextFont);
             p.setPen(secondaryTextPen);
             p.drawText(rectBottom, Qt::AlignHCenter | Qt::AlignTop, this->secondaryText);

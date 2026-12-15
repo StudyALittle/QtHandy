@@ -15,21 +15,7 @@
 #include "generalwidget.h"
 
 DateTimeWidget::DateTimeWidget(QWidget *parent) : QWidget(parent)
-{    
-    auto createButton = [](const QString &name) -> QPushButton* {
-        QString style =
-            "QPushButton "
-            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: transparent; color: #606266; }\n"
-            "QPushButton:hover"
-            "{ color: #66B1FF; border-color: #DCDFE6; background: #ECF5FF; }\n"
-            "QPushButton:pressed"
-            "{ border-color: #66B1FF; }";
-
-        auto *btn = new QPushButton(name);
-        btn->setStyleSheet(QhWidgetZoom::instance().zoomQssPx(style));
-        return btn;
-    };
-
+{
     // Facilitate international translation
     QhDatePicker::tnames() = {"年", "月", "日", {"一", "二", "三", "四", "五", "六", "日"}};
 
@@ -50,7 +36,7 @@ DateTimeWidget::DateTimeWidget(QWidget *parent) : QWidget(parent)
         gly->setVerticalSpacing(12);
         auto *title = GeneralWidget::createGroupTitle(tr("日期时间选择器"), CODE_REFPOS);
 
-        auto *btn1 = createButton(tr("时间选择器"));
+        auto *btn1 = GeneralWidget::createDefButton(tr("时间选择器"));
         connect(btn1, &QPushButton::clicked, this, [btn1, this]() {
             auto *timePicker = new QhTimePicker;
             timePicker->setTime(QTime::fromString(btn1->text(), "HH:mm:ss"));
@@ -63,7 +49,7 @@ DateTimeWidget::DateTimeWidget(QWidget *parent) : QWidget(parent)
             timePicker->open(QCursor::pos());
         });
 
-        auto *btn2 = createButton(tr("日期选择器"));
+        auto *btn2 = GeneralWidget::createDefButton(tr("日期选择器"));
         connect(btn2, &QPushButton::clicked, this, [btn2, this]() {
             auto *datePicker = new QhDatePicker;
             datePicker->setDate(QDate::fromString(btn2->text(), "yyyy-MM-dd"));
@@ -78,7 +64,7 @@ DateTimeWidget::DateTimeWidget(QWidget *parent) : QWidget(parent)
             datePicker->open(QCursor::pos());
         });
 
-        auto *btn3 = createButton(tr("日期范围选择器"));
+        auto *btn3 = GeneralWidget::createDefButton(tr("日期范围选择器"));
         connect(btn3, &QPushButton::clicked, this, [btn3, this]() {
             static QhDatePicker::DRange s_drange = {QDate::currentDate(), QDate::currentDate()};
             auto *datePicker = new QhDatePicker(true);
@@ -86,8 +72,8 @@ DateTimeWidget::DateTimeWidget(QWidget *parent) : QWidget(parent)
 
             datePicker->setAttribute(Qt::WA_DeleteOnClose);
             datePicker->adjustSize();
-            connect(datePicker, &QhDatePicker::dateRanged, this,
-                [datePicker, btn3](const QPair<QDate, QDate> &dateRange) {
+            connect(
+                datePicker, &QhDatePicker::dateRanged, this, [datePicker, btn3](const QPair<QDate, QDate> &dateRange) {
                     btn3->setText(
                         dateRange.first.toString("yyyy-MM-dd") + " 至 " + dateRange.second.toString("yyyy-MM-dd"));
                     s_drange = dateRange;
@@ -98,7 +84,7 @@ DateTimeWidget::DateTimeWidget(QWidget *parent) : QWidget(parent)
             datePicker->open(QCursor::pos());
         });
 
-        auto *btn4 = createButton(tr("日期时间选择器"));
+        auto *btn4 = GeneralWidget::createDefButton(tr("日期时间选择器"));
         connect(btn4, &QPushButton::clicked, this, [btn4, this]() {
             auto *datePicker = new QhDateTimePicker;
             connect(datePicker, &QhDateTimePicker::datetimed, this,
@@ -110,7 +96,7 @@ DateTimeWidget::DateTimeWidget(QWidget *parent) : QWidget(parent)
             datePicker->open(QCursor::pos());
         });
 
-        auto *btn5 = createButton(tr("日期时间范围选择器"));
+        auto *btn5 = GeneralWidget::createDefButton(tr("日期时间范围选择器"));
         connect(btn5, &QPushButton::clicked, this, [btn5, this]() {
             static QhDateTimePicker::DTRange s_drange = {QDateTime::currentDateTime(), QDateTime::currentDateTime()};
             auto *datePicker = new QhDateTimePicker(true);

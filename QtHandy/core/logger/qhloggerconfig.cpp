@@ -89,12 +89,10 @@ QString QhLoggerConfig::toAbsoluteDirectory(const QString &strPath)
     } else if (path.startsWith(".")) {
         path.replace(0, 1, QCoreApplication::applicationDirPath());
     } else if (path.startsWith(strCacheLocation)) {
-        path.replace(0, strCacheLocation.size(),
-            QStandardPaths::writableLocation(QStandardPaths::CacheLocation));
+        path.replace(0, strCacheLocation.size(), QStandardPaths::writableLocation(QStandardPaths::CacheLocation));
     } else if (path.startsWith(strAppLocalDataLocation)) {
         path.replace(
-            0, strAppLocalDataLocation.size(),
-            QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
+            0, strAppLocalDataLocation.size(), QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
     }
 
     path = path.replace("\\", "/");
@@ -148,7 +146,7 @@ QhLoggerConfig QhLoggerConfig::readFromIniFile(const QString &fileName, bool bWr
 
     if (setting.contains("outputlogLevels")) {
         QVector<QhLoggerLevel> outputlogLevels;
-        QStringList strlists = setting.value("outputlogLevels").toString().split(",", QString::SkipEmptyParts);
+        QStringList strlists = setting.value("outputlogLevels").toString().split(",", Qt_SkipEmptyParts);
         foreach (auto str, strlists) {
             if (str.trimmed().toUpper() == "TRACE") {
                 outputlogLevels.append(LoggerLTrace);

@@ -42,7 +42,11 @@ bool QhBaseUIConfigPrivate::readFile(const QString &fileName)
     QFile file(fileName);
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream stream(&file);
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
         stream.setCodec("UTF-8");
+#else
+        stream.setEncoding(QStringConverter::Utf8);
+#endif
         json = stream.readAll();
         file.close();
     }
@@ -102,8 +106,13 @@ bool QhBaseUIConfigPrivate::writeFile(const QString &fileName, QJsonObject &json
     QFile file(fileName);
     if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         QTextStream stream(&file);
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
         stream.setCodec("UTF-8");
         stream << QJsonDocument(jsonObject).toJson(QJsonDocument::Indented) << endl;
+#else
+        stream.setEncoding(QStringConverter::Utf8);
+        stream << QJsonDocument(jsonObject).toJson(QJsonDocument::Indented) << Qt::endl;
+#endif
         file.close();
         return true;
     }

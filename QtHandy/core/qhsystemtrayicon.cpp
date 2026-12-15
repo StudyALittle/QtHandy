@@ -2,13 +2,15 @@
 #include "qhsystemtrayicon_p.h"
 #include <QDebug>
 #include <QApplication>
+#include <QScreen>
 #ifdef Q_OS_WIN
 #include <windows.h>
 
 #pragma comment(lib, "user32.lib")
+#pragma comment(lib, "Shell32.lib")
 #endif
 
-QList<QhSystemTrayIcon*> QhSystemTrayIconPrivate::s_systemTrayIcons;
+QList<QhSystemTrayIcon *> QhSystemTrayIconPrivate::s_systemTrayIcons;
 
 #ifdef Q_OS_WIN
 /// @brief 钩子回调函数
@@ -16,11 +18,11 @@ LRESULT CALLBACK LowLevelMouseProc(int nCode, WPARAM wParam, LPARAM lParam)
 {
     if (nCode == HC_ACTION) {
         if (wParam == WM_MOUSEMOVE) {
-            MSLLHOOKSTRUCT *pMouseStruct = reinterpret_cast<MSLLHOOKSTRUCT*>(lParam);
+            MSLLHOOKSTRUCT *pMouseStruct = reinterpret_cast<MSLLHOOKSTRUCT *>(lParam);
             if (pMouseStruct) {
                 QPoint globalPos(pMouseStruct->pt.x, pMouseStruct->pt.y);
-                for (auto &tray: QhSystemTrayIconPrivate::s_systemTrayIcons) {
-                    tray->setMouseInTray(tray->geometry().contains(globalPos));
+                for (auto &tray : QhSystemTrayIconPrivate::s_systemTrayIcons) {
+                    tray->setMouseInTray(tray->isVisible() && tray->geometryEx(globalPos).contains(globalPos));
                 }
                 // qDebug() << "mouse move to:" << globalPos;
             }
@@ -32,24 +34,22 @@ LRESULT CALLBACK LowLevelMouseProc(int nCode, WPARAM wParam, LPARAM lParam)
 #endif
 
 //////////// QhSystemTrayIcon ///////////
-QhSystemTrayIcon::QhSystemTrayIcon(QObject *parent):
-    QSystemTrayIcon(parent),
-    d(new QhSystemTrayIconPrivate(this))
+QhSystemTrayIcon::QhSystemTrayIcon(QObject *parent) : QSystemTrayIcon(parent), d(new QhSystemTrayIconPrivate(this))
 {
 }
 
-QhSystemTrayIcon::QhSystemTrayIcon(const QIcon &icon, QObject *parent):
-    QSystemTrayIcon(icon, parent),
-    d(new QhSystemTrayIconPrivate(this))
+QhSystemTrayIcon::QhSystemTrayIcon(const QIcon &icon, QObject *parent) :
+    QSystemTrayIcon(icon, parent), d(new QhSystemTrayIconPrivate(this))
 {
     d->normalIcon = icon;
 }
 
 QhSystemTrayIcon::~QhSystemTrayIcon()
 {
-    for (auto &item: d->items) {
+    for (auto &item : d->items) {
         item->deleteLater();
     }
+    stopTrayMoveMessage();
 }
 
 void QhSystemTrayIcon::setItems(const QList<QhSystemTrayIconItem *> &items)
@@ -65,16 +65,14 @@ void QhSystemTrayIcon::setItems(const QList<QhSystemTrayIconItem *> &items)
         this->setContextMenu(d->menu);
     }
 
-    for (auto &item: items) {
+    for (auto &item : items) {
         if (item->isSeparator()) {
             d->menu->addSeparator();
             continue;
         }
 
         auto *action = new QAction(item->name());
-        connect(action, &QAction::triggered, this, [this, item]() {
-            emit itemClicked(item->id());
-        });
+        connect(action, &QAction::triggered, this, [this, item]() { emit itemClicked(item->id()); });
         d->menu->addAction(action);
     }
 }
@@ -92,7 +90,7 @@ void QhSystemTrayIcon::setFlickerIcon(const QIcon &icon)
 
 QhSystemTrayIconItem *QhSystemTrayIcon::item(int id)
 {
-    for (auto &item: d->items) {
+    for (auto &item : d->items) {
         if (item->id() == id)
             return item;
     }
@@ -126,22 +124,48 @@ void QhSystemTrayIcon::stopFlickerIcon()
     this->setIcon(d->normalIcon);
 }
 
-bool QhSystemTrayIcon::startTrayMoveMessage()
+bool QhSystemTrayIcon::startTrayMoveMessage(bool bTimer, int ms)
 {
-#ifdef Q_OS_WIN
-    d->mouseHook = SetWindowsHookEx(WH_MOUSE_LL, LowLevelMouseProc, GetModuleHandle(NULL), 0);
-    return d->mouseHook != NULL;
+#ifndef Q_OS_WIN
+    bTimer = true;
 #endif
-    return false;
+
+    if (bTimer) {
+        if (!d->timer) {
+            d->timer = new QTimer;
+            connect(d->timer, &QTimer::timeout, d.get(), &QhSystemTrayIconPrivate::onTimer);
+        }
+        d->timer->start(ms);
+        return true;
+    } else {
+#ifdef Q_OS_WIN
+        d->mouseHook = SetWindowsHookEx(WH_MOUSE_LL, LowLevelMouseProc, GetModuleHandle(NULL), 0);
+        return d->mouseHook != NULL;
+#endif
+        return false;
+    }
 }
 
 void QhSystemTrayIcon::stopTrayMoveMessage()
 {
+    if (d->timer && d->timer->isActive())
+        d->timer->stop();
+
 #ifdef Q_OS_WIN
     if (d->mouseHook) {
         UnhookWindowsHookEx(d->mouseHook);
         d->mouseHook = NULL;
     }
+#endif
+}
+
+QRect QhSystemTrayIcon::geometryEx(const QPoint &pos) const
+{
+#ifdef Q_OS_WIN
+    return d->geometry(pos);
+#else
+    Q_UNUSED(pos)
+    return systemTrayIcon->geometry();
 #endif
 }
 
@@ -157,9 +181,9 @@ void QhSystemTrayIcon::setMouseInTray(bool b)
         emit leaved();
 }
 
-QhSystemTrayIconPrivate::QhSystemTrayIconPrivate(QhSystemTrayIcon *sysTrayIcon):
-    systemTrayIcon(sysTrayIcon)
+QhSystemTrayIconPrivate::QhSystemTrayIconPrivate(QhSystemTrayIcon *sysTrayIcon) : systemTrayIcon(sysTrayIcon)
 {
+    //    qApp->installNativeEventFilter(this);
     s_systemTrayIcons.append(sysTrayIcon);
 }
 
@@ -173,32 +197,67 @@ QhSystemTrayIconPrivate::~QhSystemTrayIconPrivate()
     }
 }
 
-//////////// QhSystemTrayIconItem ///////////
-QhSystemTrayIconItem::QhSystemTrayIconItem(QObject *parent):
-    QObject(parent),
-    d(new QhSystemTrayIconItemPrivate())
+QRect QhSystemTrayIconPrivate::geometry(const QPoint &pos)
 {
+#ifdef Q_OS_WIN
+    if (!m_hwnd) {
+        const wchar_t windowName[] = L"QTrayIconMessageWindow";
+        m_hwnd = FindWindow(NULL, windowName);
+    }
 
+    if (!m_hwnd) {
+        return QRect();
+    }
+
+    static const UINT q_uNOTIFYICONID = 0;
+
+    NOTIFYICONIDENTIFIER nid;
+    memset(&nid, 0, sizeof(nid));
+    nid.cbSize = sizeof(nid);
+    nid.hWnd = m_hwnd;
+    nid.uID = q_uNOTIFYICONID;
+    RECT rect;
+    if (Shell_NotifyIconGetRect(&nid, &rect) == S_OK) {
+        // auto result = QRect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
+        // TODO: 在多显示器、不同缩放比例的混合环境下容易出错，需要完善
+        QScreen *screen = QGuiApplication::screenAt(pos);
+        qreal dpr = screen ? screen->devicePixelRatio() : 1.0;
+        auto result = QRect(qRound(rect.left / dpr), qRound(rect.top / dpr), qRound((rect.right - rect.left) / dpr),
+            qRound((rect.bottom - rect.top) / dpr));
+        // qDebug() << "Pos: " << QCursor::pos() << " , Rect: " << result;
+        return result;
+    }
+#endif
+    return QRect();
 }
 
-QhSystemTrayIconItem::QhSystemTrayIconItem(int id, const QString &name, QObject *parent):
-    QObject(parent),
-    d(new QhSystemTrayIconItemPrivate())
+void QhSystemTrayIconPrivate::onTimer()
+{
+    auto pos = QCursor::pos();
+    QRect rect = systemTrayIcon->geometryEx(pos);
+    systemTrayIcon->setMouseInTray(systemTrayIcon->isVisible() && rect.isValid() && rect.contains(pos));
+}
+
+//////////// QhSystemTrayIconItem ///////////
+QhSystemTrayIconItem::QhSystemTrayIconItem(QObject *parent) : QObject(parent), d(new QhSystemTrayIconItemPrivate())
+{
+}
+
+QhSystemTrayIconItem::QhSystemTrayIconItem(int id, const QString &name, QObject *parent) :
+    QObject(parent), d(new QhSystemTrayIconItemPrivate())
 {
     setId(id);
     setName(name);
 }
 
-QhSystemTrayIconItem::QhSystemTrayIconItem(bool bSeparator, QObject *parent):
-    QObject(parent),
-    d(new QhSystemTrayIconItemPrivate())
+QhSystemTrayIconItem::QhSystemTrayIconItem(bool bSeparator, QObject *parent) :
+    QObject(parent), d(new QhSystemTrayIconItemPrivate())
 {
     setSeparator(bSeparator);
 }
 
 QhSystemTrayIconItem::~QhSystemTrayIconItem()
 {
-
 }
 
 bool QhSystemTrayIconItem::isSeparator() const
@@ -243,10 +302,8 @@ void QhSystemTrayIconItem::setAction(QAction *action)
 
 QhSystemTrayIconItemPrivate::QhSystemTrayIconItemPrivate()
 {
-
 }
 
 QhSystemTrayIconItemPrivate::~QhSystemTrayIconItemPrivate()
 {
-
 }

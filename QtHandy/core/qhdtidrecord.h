@@ -1,4 +1,4 @@
-#ifndef QHDTIDRECORD_H
+﻿#ifndef QHDTIDRECORD_H
 #define QHDTIDRECORD_H
 
 /**
@@ -23,27 +23,27 @@ public:
 
     void addIDData(const T &id, const QVariant &customData = QVariant())
     {
-        m_ids.insert(id, customData);
+        _ids.insert(id, customData);
     }
 
     QVariant getIDData(const T &id) const
     {
-        return m_ids.value(id);
+        return _ids.value(id);
     }
 
     QVariant takeIDData(const T &id)
     {
-        return m_ids.take(id);
+        return _ids.take(id);
     }
 
     bool existIDData(const T &id) const
     {
-        return m_ids.contains(id);
+        return _ids.contains(id);
     }
 
 private:
     /// @brief key: id; value: custom data
-    QMap<T, QVariant> m_ids;
+    QMap<T, QVariant> _ids;
 };
 
 #endif // QHDTIDRECORD_H

@@ -65,5 +65,7 @@
         <file>resources/imgs/icon/to_next.svg</file>
         <file>resources/imgs/icon/to_pre.svg</file>
         <file>resources/imgs/icon/to_right.svg</file>
+        <file>resources/imgs/arrow_left_disabled.svg</file>
+        <file>resources/imgs/arrow_right_disabled.svg</file>
     </qresource>
 </RCC>

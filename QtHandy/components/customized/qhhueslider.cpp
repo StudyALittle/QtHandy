@@ -2,9 +2,10 @@
 #include "qhhueslider_p.h"
 #include <QPainter>
 #include <QMouseEvent>
+#include <QPainterPath>
 #include "qhstyle.h"
 
-QhHueSlider::QhHueSlider(Qt::Orientation orientation, QWidget *parent):
+QhHueSlider::QhHueSlider(Qt::Orientation orientation, QWidget *parent) :
     QWidget(parent), d(new QhHueSliderPrivate(this))
 {
     d->orientation = orientation;
@@ -22,7 +23,6 @@ QhHueSlider::QhHueSlider(Qt::Orientation orientation, QWidget *parent):
 
 QhHueSlider::~QhHueSlider()
 {
-
 }
 
 qreal QhHueSlider::hue() const
@@ -41,7 +41,7 @@ QColor QhHueSlider::color(qreal hue) const
 }
 
 void QhHueSlider::setHue(qreal hue)
-{    
+{
     hue = qBound(0.0, hue, 1.0);
     if (qFuzzyCompare(d->hue, hue))
         return;
@@ -69,8 +69,8 @@ void QhHueSlider::paintEvent(QPaintEvent *e)
         // qreal radius = height() / 2.0;
         qreal circleRadius = (qreal)height() / 2.0f;
         qreal barRadius = (height() - d->margin.top() - d->margin.bottom()) / 2.0f;
-        QRectF barRect(circleRadius, d->margin.top(),
-            width() - 2 * circleRadius, height() - d->margin.top() - d->margin.bottom());
+        QRectF barRect(
+            circleRadius, d->margin.top(), width() - 2 * circleRadius, height() - d->margin.top() - d->margin.bottom());
 
         // 2. 构造色相渐变
         QLinearGradient grad(barRect.topLeft(), barRect.topRight());
@@ -88,8 +88,7 @@ void QhHueSlider::paintEvent(QPaintEvent *e)
         qreal x = circleRadius + d->hue * barRect.width();
         QPointF center(x, height() / 2.0);
 
-        QhStyle::drawIndicatorRing(&p, center,
-            QColor::fromHsvF(d->hue, 1.0, 1.0), circleRadius);
+        QhStyle::drawIndicatorRing(&p, center, QColor::fromHsvF(d->hue, 1.0, 1.0), circleRadius);
         break;
     }
     case Qt::Vertical: {
@@ -98,8 +97,8 @@ void QhHueSlider::paintEvent(QPaintEvent *e)
         qreal barRadius = (width() - d->margin.left() - d->margin.right()) / 2.0f;
 
         // 垂直方向：上下各留 radius，中间是渐变条
-        QRectF barRect(d->margin.left(), circleRadius,
-            width() - d->margin.left() - d->margin.right(), height() - 2 * circleRadius);
+        QRectF barRect(d->margin.left(), circleRadius, width() - d->margin.left() - d->margin.right(),
+            height() - 2 * circleRadius);
 
         // 1. 构造垂直渐变
         // Qt 的 y 轴向下，所以顶部是 0，底部是 1
@@ -118,8 +117,7 @@ void QhHueSlider::paintEvent(QPaintEvent *e)
         qreal y = circleRadius + d->hue * barRect.height();
         QPointF center(width() / 2.0, y);
 
-        QhStyle::drawIndicatorRing(&p, center,
-            QColor::fromHsvF(d->hue, 1.0, 1.0), circleRadius);
+        QhStyle::drawIndicatorRing(&p, center, QColor::fromHsvF(d->hue, 1.0, 1.0), circleRadius);
         break;
     }
     default:
@@ -140,15 +138,12 @@ void QhHueSlider::mouseMoveEvent(QMouseEvent *e)
         d->updateFromPos(e->pos());
 }
 
-QhHueSliderPrivate::QhHueSliderPrivate(QhHueSlider *hueSlider):
-    hueSlider(hueSlider)
+QhHueSliderPrivate::QhHueSliderPrivate(QhHueSlider *hueSlider) : hueSlider(hueSlider)
 {
-
 }
 
 QhHueSliderPrivate::~QhHueSliderPrivate()
 {
-
 }
 
 void QhHueSliderPrivate::updateFromPos(const QPoint &pos)

@@ -1,18 +1,16 @@
 ﻿#include "qhsvpanel.h"
 #include "qhsvpanel_p.h"
 #include <QPainter>
+#include <QPainterPath>
 #include <QMouseEvent>
 #include "qhstyle.h"
 
-QhSVPanel::QhSVPanel(QWidget *parent):
-    QWidget(parent), d(new QhSVPanelPrivate(this))
+QhSVPanel::QhSVPanel(QWidget *parent) : QWidget(parent), d(new QhSVPanelPrivate(this))
 {
-
 }
 
 QhSVPanel::~QhSVPanel()
 {
-
 }
 
 qreal QhSVPanel::hue() const
@@ -47,11 +45,11 @@ void QhSVPanel::setSelectPos(const QPointF &pos)
 
 QPointF QhSVPanel::posFromColor(const QColor &color) const
 {
-    qreal s = color.saturationF();   // 0.0 ~ 1.0
-    qreal v = color.valueF();        // 0.0 ~ 1.0
+    qreal s = color.saturationF(); // 0.0 ~ 1.0
+    qreal v = color.valueF();      // 0.0 ~ 1.0
 
     qreal x = d->panelRect.left() + s * d->panelRect.width();
-    qreal y = d->panelRect.top()  + (1.0 - v) * d->panelRect.height();
+    qreal y = d->panelRect.top() + (1.0 - v) * d->panelRect.height();
 
     return QPointF(x, y);
 }
@@ -81,9 +79,7 @@ void QhSVPanel::setColor(const QColor &color)
     if (h < 0.0)
         h = d->hue;
 
-    if (qFuzzyCompare(h, d->hue) &&
-        qFuzzyCompare(s, d->sat) &&
-        qFuzzyCompare(v, d->val))
+    if (qFuzzyCompare(h, d->hue) && qFuzzyCompare(s, d->sat) && qFuzzyCompare(v, d->val))
         return;
 
     d->hue = h;
@@ -101,8 +97,7 @@ void QhSVPanel::paintEvent(QPaintEvent *e)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
 
-    QRectF r = rect().adjusted(
-        d->ringRadius, d->ringRadius, - d->ringRadius, - d->ringRadius);
+    QRectF r = rect().adjusted(d->ringRadius, d->ringRadius, -d->ringRadius, -d->ringRadius);
     d->panelRect = r;
 
     // 水平渐变：白 → 纯色相色
@@ -142,15 +137,12 @@ void QhSVPanel::mouseMoveEvent(QMouseEvent *e)
         d->updateFromPos(e->pos());
 }
 
-QhSVPanelPrivate::QhSVPanelPrivate(QhSVPanel *svPanel):
-    svPanel(svPanel)
+QhSVPanelPrivate::QhSVPanelPrivate(QhSVPanel *svPanel) : svPanel(svPanel)
 {
-
 }
 
 QhSVPanelPrivate::~QhSVPanelPrivate()
 {
-
 }
 
 void QhSVPanelPrivate::updateFromPos(const QPoint &pos)

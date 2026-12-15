@@ -4,8 +4,7 @@
 #include "qhnavbaritem.h"
 #include <QBoxLayout>
 
-QhNavbarProxy::QhNavbarProxy(QhNavbar *navbar):
-    d(new QhNavbarProxyPrivate(this))
+QhNavbarProxy::QhNavbarProxy(QhNavbar *navbar) : d(new QhNavbarProxyPrivate(this))
 {
     setNavbar(navbar);
 }
@@ -29,8 +28,7 @@ QLayout *QhNavbarProxy::createLayout(qint64 pid, int level)
 {
     Q_UNUSED(pid)
 
-    QBoxLayout *layout = static_cast<QBoxLayout*>(navbar()
-        ->getLayout(QhNavbarItem::INVALIDID, level));
+    QBoxLayout *layout = static_cast<QBoxLayout *>(navbar()->getLayout(QhNavbarItem::INVALIDID, level));
     if (!layout) {
         switch (navbar()->direction()) {
         case QhNavbar::Vertical:
@@ -54,7 +52,7 @@ void QhNavbarProxy::addLayoutToParent(int level, QLayout *layout, QLayout *paren
     if (!layout || !parent || layout == parent)
         return;
 
-    static_cast<QBoxLayout*>(parent)->addLayout(layout);
+    static_cast<QBoxLayout *>(parent)->addLayout(layout);
 }
 
 void QhNavbarProxy::addItemWidgetToLayout(qint64 pid, int level, QWidget *widget)
@@ -62,7 +60,7 @@ void QhNavbarProxy::addItemWidgetToLayout(qint64 pid, int level, QWidget *widget
     Q_UNUSED(pid)
     Q_UNUSED(level)
 
-    auto *layout = static_cast<QBoxLayout*>(navbar()->getLayout(pid, level));
+    auto *layout = static_cast<QBoxLayout *>(navbar()->getLayout(pid, level));
     if (layout)
         layout->addWidget(widget);
 }
@@ -74,11 +72,12 @@ void QhNavbarProxy::addItemWidgetToLayoutEnd(qint64 pid, int level)
     if (level != 1)
         return;
 
-    auto *layout = static_cast<QBoxLayout*>(navbar()->getLayout(pid, level));
+    auto *layout = static_cast<QBoxLayout *>(navbar()->getLayout(pid, level));
     switch (navbar()->position()) {
     case QhNavbar::Top:
     case QhNavbar::Left: {
-        layout->insertStretch(navbar()->itemCount(), 1);
+        // layout->insertStretch(navbar()->itemCount(), 1);
+        layout->addStretch(1);
         break;
     }
     case QhNavbar::Bottom:
@@ -97,7 +96,7 @@ void QhNavbarProxy::setLayoutSpace(qint64 pid, int level, int space)
     if (level != 1)
         return;
 
-    auto *layout = static_cast<QBoxLayout*>(navbar()->getLayout(pid, level));
+    auto *layout = static_cast<QBoxLayout *>(navbar()->getLayout(pid, level));
     if (layout)
         layout->setSpacing(space);
 }

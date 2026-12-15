@@ -6,11 +6,11 @@
 #include <QLineEdit>
 #include <QTextEdit>
 #include <QApplication>
+#include <QPainterPath>
 #include "qhstyle.h"
 
-QhGradientSliderPrivate::QhGradientSliderPrivate(QhGradientSlider *gradientSlider):
-    gradientSlider(gradientSlider),
-    linearGradient(0.5, 0, 0.5, 1.0)
+QhGradientSliderPrivate::QhGradientSliderPrivate(QhGradientSlider *gradientSlider) :
+    gradientSlider(gradientSlider), linearGradient(0.5, 0, 0.5, 1.0)
 {
     linearGradient.setColorAt(0.0f, Qt::black);
     linearGradient.setColorAt(1.0f, Qt::red);
@@ -20,11 +20,9 @@ QhGradientSliderPrivate::QhGradientSliderPrivate(QhGradientSlider *gradientSlide
 
 QhGradientSliderPrivate::~QhGradientSliderPrivate()
 {
-
 }
 
-bool QhGradientSliderPrivate::containsCircle(
-    const QPointF &center, qreal radius, const QPointF &pos) const
+bool QhGradientSliderPrivate::containsCircle(const QPointF &center, qreal radius, const QPointF &pos) const
 {
     QPointF d = pos - center;
     return QPointF::dotProduct(d, d) <= radius * radius;
@@ -42,16 +40,13 @@ QColor QhGradientSliderPrivate::colorAt(qreal t) const
 
     for (int i = 0; i < stops.size() - 1; ++i) {
         qreal p0 = stops[i].first;
-        qreal p1 = stops[i+1].first;
+        qreal p1 = stops[i + 1].first;
         if (t >= p0 && t <= p1) {
             qreal k = (t - p0) / (p1 - p0);
             QColor c0 = stops[i].second;
-            QColor c1 = stops[i+1].second;
-            return QColor(
-                c0.red()   + k * (c1.red()   - c0.red()),
-                c0.green() + k * (c1.green() - c0.green()),
-                c0.blue()  + k * (c1.blue()  - c0.blue()),
-                c0.alpha() + k * (c1.alpha() - c0.alpha()));
+            QColor c1 = stops[i + 1].second;
+            return QColor(c0.red() + k * (c1.red() - c0.red()), c0.green() + k * (c1.green() - c0.green()),
+                c0.blue() + k * (c1.blue() - c0.blue()), c0.alpha() + k * (c1.alpha() - c0.alpha()));
         }
     }
     return stops.last().second;
@@ -136,8 +131,7 @@ void QhGradientSliderPrivate::updateFromPos(const QPoint &pos)
             stops.insert(0, {t, checkedColor});
             idx = 0;
             break;
-        } else if (t > stop.first
-                && (i == stops.size() - 1 || t < stops.at(i + 1).first)) {
+        } else if (t > stop.first && (i == stops.size() - 1 || t < stops.at(i + 1).first)) {
             stops.insert(i + 1, {t, checkedColor});
             idx = i + 1;
             break;
@@ -171,8 +165,8 @@ bool QhGradientSliderPrivate::eventFilter(QObject *obj, QEvent *event)
 
         if (ke->key() == Qt::Key_Delete) {
             // 避免在输入框里误删
-            if (qobject_cast<QLineEdit*>(QApplication::focusWidget()) ||
-                qobject_cast<QTextEdit*>(QApplication::focusWidget())) {
+            if (qobject_cast<QLineEdit *>(QApplication::focusWidget()) ||
+                qobject_cast<QTextEdit *>(QApplication::focusWidget())) {
                 return QObject::eventFilter(obj, event);
             }
             removeCheckedPos();
@@ -182,15 +176,12 @@ bool QhGradientSliderPrivate::eventFilter(QObject *obj, QEvent *event)
     return QObject::eventFilter(obj, event);
 }
 
-QhGradientSlider::QhGradientSlider(QWidget *parent):
-    QWidget(parent), d(new QhGradientSliderPrivate(this))
+QhGradientSlider::QhGradientSlider(QWidget *parent) : QWidget(parent), d(new QhGradientSliderPrivate(this))
 {
-
 }
 
 QhGradientSlider::~QhGradientSlider()
 {
-
 }
 
 QColor QhGradientSlider::selectedColor() const
@@ -218,8 +209,7 @@ void QhGradientSlider::setSelectColor(const QColor &color)
 
 void QhGradientSlider::setSelectIndex(int index)
 {
-    if (d->checkedIndex == index || index < 0
-        || index >= d->linearGradient.stops().size())
+    if (d->checkedIndex == index || index < 0 || index >= d->linearGradient.stops().size())
         return;
 
     d->checkedIndex = index;
@@ -236,8 +226,8 @@ void QhGradientSlider::paintEvent(QPaintEvent *e)
 
     d->circleRadius = (qreal)height() / 2.0f;
     d->barRadius = (height() - d->margin.top() - d->margin.bottom()) / 2.0f;
-    d->barRect = QRectF(d->circleRadius, d->margin.top(),
-        width() - 2 * d->circleRadius, height() - d->margin.top() - d->margin.bottom());
+    d->barRect = QRectF(d->circleRadius, d->margin.top(), width() - 2 * d->circleRadius,
+        height() - d->margin.top() - d->margin.bottom());
 
     // 画渐变条
     QLinearGradient grad = d->linearGradient;

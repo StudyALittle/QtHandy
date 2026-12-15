@@ -11,15 +11,12 @@ QhWidgetZoom &QhWidgetZoom::instance()
     return instance;
 }
 
-QhWidgetZoom::QhWidgetZoom():
-    d(new QhWidgetZoomPrivate(this))
+QhWidgetZoom::QhWidgetZoom() : d(new QhWidgetZoomPrivate(this))
 {
-
 }
 
 QhWidgetZoom::~QhWidgetZoom()
 {
-
 }
 
 qreal QhWidgetZoom::defaultScreenZoom()
@@ -44,7 +41,7 @@ qreal QhWidgetZoom::ptToPx(QWidget *w, qreal pt)
     qreal dpi = screen->logicalDotsPerInch();
     if (dpi == 0)
         dpi = 10;
-    //px = dpi * pt;
+    // px = dpi * pt;
     px = pt / (dpi / 72.0);
     return px;
 }
@@ -156,8 +153,7 @@ QRect QhWidgetZoom::calcZoomSize(const QRect &rt, qreal scale) const
     qreal ww = rt.width();
     qreal wh = rt.height();
     return QRect(
-        sizeCorrect(x, x * scale), sizeCorrect(y, y * scale),
-        sizeCorrect(ww, ww * scale), sizeCorrect(wh, wh * scale));
+        sizeCorrect(x, x * scale), sizeCorrect(y, y * scale), sizeCorrect(ww, ww * scale), sizeCorrect(wh, wh * scale));
 }
 
 void QhWidgetZoom::zoomWidget(QWidget *widget)
@@ -182,8 +178,7 @@ QString QhWidgetZoom::zoomQssPx(const QString &qss, const QVector<QString> &repl
         return qss;
 
     QString newQss = qss;
-    for (auto attr: replaceAttributes)
-        replaceQssSize(attr, newQss, -1, zoom);
+    for (auto attr : replaceAttributes) replaceQssSize(attr, newQss, -1, zoom);
     return newQss;
 }
 
@@ -199,7 +194,7 @@ void QhWidgetZoom::replaceQssSize(const QString &replaceName, QString &qss, int 
     int lidxEd = qss.indexOf(";", lidx);
     if (lidxEd >= 0 && lidxBg >= 0) {
         QString value = qss.mid(lidxBg + 1, lidxEd - lidxBg - 1).trimmed();
-        QStringList strs = value.split(" ", QString::SkipEmptyParts);
+        QStringList strs = value.split(" ", Qt_SkipEmptyParts);
         QString rpText;
         foreach (auto str, strs) {
             qreal fpx = 0;
@@ -223,15 +218,12 @@ void QhWidgetZoom::replaceQssSize(const QString &replaceName, QString &qss, int 
     replaceQssSize(replaceName, qss, lidx - 1, factor);
 }
 
-QhWidgetZoomPrivate::QhWidgetZoomPrivate(QhWidgetZoom *q):
-    ptr(q)
+QhWidgetZoomPrivate::QhWidgetZoomPrivate(QhWidgetZoom *q) : ptr(q)
 {
-
 }
 
 QhWidgetZoomPrivate::~QhWidgetZoomPrivate()
 {
-
 }
 
 void QhWidgetZoomPrivate::zoomSizeChild(QWidget *w, qreal scale)
@@ -239,8 +231,7 @@ void QhWidgetZoomPrivate::zoomSizeChild(QWidget *w, qreal scale)
     if (!enableZoom)
         return;
 
-    auto dpiResize = [this](QWidget *w, qreal scale)
-    {
+    auto dpiResize = [this](QWidget *w, qreal scale) {
         if (zoomedWidgets.contains(w))
             return;
 
@@ -264,12 +255,12 @@ void QhWidgetZoomPrivate::zoomSizeChild(QWidget *w, qreal scale)
 
     // all sub widget
     auto objs = w->children();
-    for (auto *obj: objs) {
+    for (auto *obj : objs) {
         if (!obj->isWidgetType()) {
             continue;
         }
 
-        QWidget *widget = static_cast<QWidget*>(obj);
+        QWidget *widget = static_cast<QWidget *>(obj);
         zoomSizeChild(widget, scale);
     }
 }

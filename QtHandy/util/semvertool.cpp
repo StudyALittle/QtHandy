@@ -4,7 +4,6 @@ using namespace semvertool;
 
 SemverVersion::SemverVersion()
 {
-
 }
 
 SemverVersion::SemverVersion(const QString &str)
@@ -37,8 +36,7 @@ EVerCompareType SemverVersion::compare(const SemverVersion &sver1, const SemverV
 
 EVerCompareType SemverVersion::compare(const Version &ver1, const Version &ver2)
 {
-    auto cklistisAllZero = [](const QVector<QString> &vec, int index = 0)
-    {
+    auto cklistisAllZero = [](const QVector<QString> &vec, int index = 0) {
         for (int n = index; n < vec.size(); ++n) {
             for (int m = 0; m < vec.at(n).size(); ++m) {
                 if (vec.at(n).at(m) != '0')
@@ -50,8 +48,7 @@ EVerCompareType SemverVersion::compare(const Version &ver1, const Version &ver2)
         return true;
     };
 
-    auto regItems = [](const QString &text)
-    {
+    auto regItems = [](const QString &text) {
         QList<QString> list;
         int lastIndex = 0;
         QRegularExpression pattern(QRegularExpression::escape(QString(g_strRegularPar)));
@@ -74,8 +71,7 @@ EVerCompareType SemverVersion::compare(const Version &ver1, const Version &ver2)
         return list;
     };
 
-    auto comItem = [](const QString &str1, const QString &str2)
-    {
+    auto comItem = [](const QString &str1, const QString &str2) {
         if (str1 == str2)
             return E_VCT_Equal;
 
@@ -130,11 +126,8 @@ EVerCompareType SemverVersion::compare(const Version &ver1, const Version &ver2)
     SEMVER_NUM_COMPER(micro)
 
     // micro后面的数据比较：2024.0.3.20 比较 2025.0.7
-    for (int n = 3; n < ver1.segments.size()
-                    || n < ver2.segments.size(); ++n) {
-
-        if (n < ver1.segments.size()
-            && n < ver2.segments.size()) {
+    for (int n = 3; n < ver1.segments.size() || n < ver2.segments.size(); ++n) {
+        if (n < ver1.segments.size() && n < ver2.segments.size()) {
             // compare
             if (ver1.segments.at(n) > ver2.segments.at(n))
                 return E_VCT_Greater;
@@ -144,8 +137,7 @@ EVerCompareType SemverVersion::compare(const Version &ver1, const Version &ver2)
             continue;
         }
 
-        if (n >= ver1.segments.size()
-            && n >= ver2.segments.size()) {
+        if (n >= ver1.segments.size() && n >= ver2.segments.size()) {
             // equal
             break;
         } else if (n >= ver1.segments.size()) {
@@ -176,13 +168,13 @@ EVerCompareType SemverVersion::compare(const Version &ver1, const Version &ver2)
     if (preTemp1 == preTemp2 || (preTemp1.isEmpty() && preTemp2.isEmpty()))
         return E_VCT_Equal;
 
-    auto items1 = regItems(preTemp1);   // 解析成多项
-    auto items2 = regItems(preTemp2);   // 解析成多项
+    auto items1 = regItems(preTemp1); // 解析成多项
+    auto items2 = regItems(preTemp2); // 解析成多项
 
     // 只有数字的标识符以数值高低比较。
     // 有字母或连接号时则逐字以 ASCII 的排序来比较。
     // 数字的标识符比非数字的标识符优先层级低。
-    for (int n = 0; ; ++n) {
+    for (int n = 0;; ++n) {
         if (n < items1.size() && n < items2.size()) {
             auto comp = comItem(items1.at(n), items2.at(n));
             if (comp != E_VCT_Equal)
@@ -276,12 +268,11 @@ SemverVersion SemverVersion::fromString(const QString &str)
         strTemp = strTemp.mid(idxFirst + g_par3Prefix.size());
     }
 
-    QStringList nums = strTemp.split(g_parPrefix, QString::SkipEmptyParts);
+    QStringList nums = strTemp.split(g_parPrefix, Qt_SkipEmptyParts);
     if (nums.size() <= 1)
         return SemverVersion(ver, str);
 
-    auto toNum = [](const QString &str, quint16 &out)
-    {
+    auto toNum = [](const QString &str, quint16 &out) {
         bool bOk;
         out = str.toUShort(&bOk);
         return bOk;
@@ -305,7 +296,7 @@ SemverVersion SemverVersion::fromString(const QString &str)
     ver.micro = segments.size() > 2 ? segments[2].toInt() : 0;
     ver.segments = segments;
 
-    ver.preType = preType;   // 先行版本类型
+    ver.preType = preType; // 先行版本类型
     ver.preStr = preStr;
     ver.preTypeStr = preTypeStr;
     ver.bulidStr = buildStr;
@@ -316,12 +307,18 @@ SemverVersion SemverVersion::fromString(const QString &str)
 QString SemverVersion::compareTypeToString(EVerCompareType type)
 {
     switch (type) {
-    case E_VCT_Invalid: return "invalid";
-    case E_VCT_LessEqual: return "<=";
-    case E_VCT_GreaterEqual: return ">=";
-    case E_VCT_Equal: return "=";
-    case E_VCT_Less: return "<";
-    case E_VCT_Greater: return ">";
+    case E_VCT_Invalid:
+        return "invalid";
+    case E_VCT_LessEqual:
+        return "<=";
+    case E_VCT_GreaterEqual:
+        return ">=";
+    case E_VCT_Equal:
+        return "=";
+    case E_VCT_Less:
+        return "<";
+    case E_VCT_Greater:
+        return ">";
     default:
         break;
     }
@@ -334,7 +331,7 @@ QString SemverVersion::outCompareToString(const QString &ver1, const QString &ve
     return ver1 + " " + compareTypeToString(type) + " " + ver2;
 }
 
-SemverVersion &SemverVersion::operator = (const SemverVersion &ver)
+SemverVersion &SemverVersion::operator=(const SemverVersion &ver)
 {
     if (&ver != this) {
         m_ver = ver.version();
@@ -343,27 +340,27 @@ SemverVersion &SemverVersion::operator = (const SemverVersion &ver)
     return *this;
 }
 
-bool SemverVersion::operator > (const SemverVersion &ver)
+bool SemverVersion::operator>(const SemverVersion &ver)
 {
     auto comType = compare(*this, ver);
     return comType == E_VCT_Greater;
 }
-bool SemverVersion::operator >= (const SemverVersion &ver)
+bool SemverVersion::operator>=(const SemverVersion &ver)
 {
     auto comType = compare(*this, ver);
     return (comType == E_VCT_Greater || comType == E_VCT_Equal);
 }
-bool SemverVersion::operator < (const SemverVersion &ver)
+bool SemverVersion::operator<(const SemverVersion &ver)
 {
     auto comType = compare(*this, ver);
     return comType == E_VCT_Less;
 }
-bool SemverVersion::operator <= (const SemverVersion &ver)
+bool SemverVersion::operator<=(const SemverVersion &ver)
 {
     auto comType = compare(*this, ver);
     return (comType == E_VCT_Less || comType == E_VCT_Equal);
 }
-bool SemverVersion::operator == (const SemverVersion &ver)
+bool SemverVersion::operator==(const SemverVersion &ver)
 {
     auto comType = compare(*this, ver);
     return comType == E_VCT_Equal;
@@ -371,10 +368,7 @@ bool SemverVersion::operator == (const SemverVersion &ver)
 
 EPreType SemverVersion::checkPreType(const QString &str, QString &preTypeStr)
 {
-    auto checkIsType = [=](const QString &preStr,
-                           const QString &typeStr,
-                           QString &typeStrOut) -> bool
-    {
+    auto checkIsType = [=](const QString &preStr, const QString &typeStr, QString &typeStrOut) -> bool {
         // rc == rc
         if (preStr == typeStr) {
             typeStrOut = typeStr;
@@ -388,17 +382,15 @@ EPreType SemverVersion::checkPreType(const QString &str, QString &preTypeStr)
         int index2 = index + typeStr.size();
         bool bIndex2 = index2 < preStr.size();
 
-        if (index == 0 && bIndex2 // right
+        if (index == 0 && bIndex2                       // right
             && checkIsPreTypeSegment(preStr, index2)) { // rc-1
             typeStrOut = preStr.left(preTypeStr.size() + g_prePrefix.size());
             return true;
-        } else if (index > 0 && bIndex2 // cnter
-                   && checkIsPreTypeSegment(preStr, index)
-                   && checkIsPreTypeSegment(preStr, index2)) { // xxx-rc-xxx
-            typeStrOut = preStr.mid(index - g_prePrefix.size(),
-                                    preTypeStr.size() + g_prePrefix.size());
+        } else if (index > 0 && bIndex2                                                                // cnter
+                   && checkIsPreTypeSegment(preStr, index) && checkIsPreTypeSegment(preStr, index2)) { // xxx-rc-xxx
+            typeStrOut = preStr.mid(index - g_prePrefix.size(), preTypeStr.size() + g_prePrefix.size());
             return true;
-        } else if (index > 0 && !bIndex2 // right
+        } else if (index > 0 && !bIndex2                      // right
                    && checkIsPreTypeSegment(preStr, index)) { // xxx-rc
             typeStrOut = preStr.mid(index - g_prePrefix.size());
             return true;

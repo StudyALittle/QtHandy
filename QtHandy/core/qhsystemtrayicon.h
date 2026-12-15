@@ -77,11 +77,19 @@ public:
     /// 停止图标闪烁
     void stopFlickerIcon();
 
-    /// @brief 开启监听鼠标移入托盘消息（目前windows有效）
-    bool startTrayMoveMessage();
+    /// @brief 开启监听鼠标移入托盘消息
+    /// @param bTimer:
+    ///     是否使用QTimer定时判断entered/leaved消息（window有效，linux只会使用timer）;
+    ///     windows下设置为false时，使用钩子函数校验鼠标移动（目前效果比较差）
+    /// @details: 已测试环境：Windows10
+    bool startTrayMoveMessage(bool bTimer = true, int ms = 100);
 
     /// @brief 停止监听鼠标移入托盘消息（目前windows有效）
     void stopTrayMoveMessage();
+
+    /// @brief 图标位置
+    /// @param pos: 通过pos确定屏幕分辨率（仅windows有效）
+    QRect geometryEx(const QPoint &pos) const;
 
 signals:
     void itemClicked(int id);

@@ -375,7 +375,7 @@ QhLineEditSub::~QhLineEditSub()
 {
 }
 
-void QhLineEditSub::enterEvent(QEvent *event)
+void QhLineEditSub::enterEvent(QEnterEventParam *event)
 {
     QWidget::enterEvent(event);
     this->setCursor(Qt::ArrowCursor);

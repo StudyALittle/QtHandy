@@ -6,8 +6,8 @@ QtHandy封装了QT Widgets开发过程中常用的UI组件以及其他非UI功�
 **[QSS]** qss的svg图片支持颜色设置，在.svg后面添加[#FF0000]，示例：url(:/resources/imgs/close.svg[#FF0000])<br>
 **[其他]** 托盘功能（支持图标闪烁等）、单例程序、数据包装器等；<br>
 
-- 目前测试的QT版本：Q5.12(Windows)、Q5.15(Windows)
-- 如果编译不通过，请根据QT版本自行修改
+- 目前测试的QT版本：5.12(Windows 10)、5.15(Windows 10)、6.6(Windows 10)
+- 如果编译不通过，请根据QT版本自行调整
 
 ## 目录
 

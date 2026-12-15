@@ -96,7 +96,7 @@ public:
     virtual int validWidth() = 0;
 
 protected:
-    void enterEvent(QEvent *event) override;
+    void enterEvent(QEnterEventParam *event) override;
     void leaveEvent(QEvent *event) override;
 
     QhLineEdit *lineEdit = nullptr;

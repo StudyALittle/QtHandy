@@ -12,6 +12,11 @@
 
 int main(int argc, char *argv[])
 {
+// Qt6.6版本高分辨率目前显示存在模糊等问题，关闭高分辨率
+#if (QT_VERSION > QT_VERSION_CHECK(6, 0, 0))
+    qputenv("QT_ENABLE_HIGHDPI_SCALING", "0");
+#endif
+
     QApplication a(argc, argv);
 
     // 加载配置
@@ -31,6 +36,7 @@ int main(int argc, char *argv[])
     {
         QhLoggerConfig logConfig;
         logConfig.bStart = true;
+        logConfig.bOutConsole = true;
         logConfig.storageDirectory = QCoreApplication::applicationDirPath() + "/logger/modeMain";
         gHLOGgers->addModule()->start(logConfig, true);
     }

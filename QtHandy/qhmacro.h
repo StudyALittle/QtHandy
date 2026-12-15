@@ -56,4 +56,18 @@ public:                                                                 \
     Q_DECLARE_METATYPE(Struct)              \
     using Struct##List = QList<Struct::Ptr>;
 
+/// QT兼容定义
+
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
+#define QEnterEventParam QEvent
+#else
+#define QEnterEventParam QEnterEvent
+#endif
+
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
+#define Qt_SkipEmptyParts QString::SkipEmptyParts
+#else
+#define Qt_SkipEmptyParts Qt::SkipEmptyParts
+#endif
+
 #endif // QHMACRO_H

@@ -8,7 +8,7 @@
 #endif
 #include "qhsystemtrayicon.h"
 
-class QhSystemTrayIconItemPrivate: public QObject
+class QhSystemTrayIconItemPrivate : public QObject
 {
     Q_OBJECT
     Q_DISABLE_COPY(QhSystemTrayIconItemPrivate)
@@ -24,7 +24,7 @@ public:
     QAction *action = nullptr;
 };
 
-class QhSystemTrayIconPrivate: public QObject
+class QhSystemTrayIconPrivate : public QObject /*, public QAbstractNativeEventFilter*/
 {
     Q_OBJECT
     Q_DISABLE_COPY(QhSystemTrayIconPrivate)
@@ -33,11 +33,13 @@ public:
     QhSystemTrayIconPrivate(QhSystemTrayIcon *sysTrayIcon);
     ~QhSystemTrayIconPrivate();
 
+    QRect geometry(const QPoint &pos);
+
     QhSystemTrayIcon *systemTrayIcon;
-    QList<QhSystemTrayIconItem*> items;
+    QList<QhSystemTrayIconItem *> items;
 
     QIcon normalIcon;
-    QIcon flickerIcon;          // 闪烁的图标
+    QIcon flickerIcon; // 闪烁的图标
     bool flickerState = false;
     QTimer *flickerTimer = nullptr;
 
@@ -47,8 +49,13 @@ public:
     HHOOK mouseHook = NULL;
 #endif
 
+    HWND m_hwnd = nullptr;
+    QTimer *timer = nullptr;
     bool bMouseInTray = false;
-    static QList<QhSystemTrayIcon*> s_systemTrayIcons;
+    static QList<QhSystemTrayIcon *> s_systemTrayIcons;
+
+public slots:
+    void onTimer();
 };
 
 #endif // QHSYSTEMTRAYICON_P_H

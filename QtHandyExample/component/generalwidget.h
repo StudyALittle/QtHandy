@@ -1,6 +1,7 @@
 ﻿#ifndef GENERALWIDGET_H
 #define GENERALWIDGET_H
 
+#include <QPushButton>
 #include <qhlabel.h>
 
 #ifdef Q_OS_WIN
@@ -15,6 +16,8 @@ public:
     GeneralWidget();
 
     static QWidget *createGroupTitle(const QString &title, const QString &refPos);
+
+    static QPushButton *createDefButton(const QString &text);
 };
 
 #endif // GENERALWIDGET_H

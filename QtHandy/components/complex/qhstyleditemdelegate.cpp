@@ -4,6 +4,7 @@
 #include <QApplication>
 #include <QAbstractItemView>
 #include <QToolTip>
+#include <QHelpEvent>
 
 QhStyledItemDelegate::QhStyledItemDelegate(QObject *parent) :
     QStyledItemDelegate(parent), d(new QhStyledItemDelegatePrivate)

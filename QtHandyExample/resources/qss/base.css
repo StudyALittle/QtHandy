@@ -1,6 +1,21 @@
 ﻿/* 全局 */
 *{ font-size: 14px; font-weight: 400; font-family: 'Microsoft YaHei'; }
 
+/* 系统托盘 */
+#SystemTrayIconMenu {
+    background: #FFFFFF; margin: 0px;
+    border: 1px solid #A8A8A8;
+}
+#SystemTrayIconMenu::item {
+    font-size: 14px; padding: 8px 25px 8px 20px; border: 1px solid transparent;
+}
+#SystemTrayIconMenu::item:selected { background: #F3F7FA; }
+#SystemTrayIconMenu::icon:checked {}
+#SystemTrayIconMenu::separator {
+    height: 1px; background: #E5E5E5;
+    margin-left: 0px; margin-right: 0px;
+}
+
 /* 输入框-通用样式 */
 QhLineEdit
 {
@@ -77,24 +92,15 @@ QhPaging
     qproperty-pButtonPageMinWidth: 32;
 }
 QhPaging QhLabel
-{
-
-}
+{ color: #333333; }
 QhPaging #LabelTotalNumber
-{
-    color: red;
-}
+{ color: #000000; font-weight: 600; }
 QhPaging QhLineEdit
-{
-    padding: 2px;
-}
+{ padding: 2px; }
 QhPaging QhComboBox
-{
-}
+{ }
 QhPaging QPushButton
-{
-    padding: 4px;
-}
+{ padding: 4px; }
 QhPaging #ButtonPrePage,
 QhPaging #ButtonNextPage
 {
@@ -102,49 +108,31 @@ QhPaging #ButtonNextPage
     max-width: 20px;
 }
 QhPaging #ButtonPrePage
-{
-    image: url(:/resources/imgs/arrow_left.svg);
-}
+{ image: url(:/resources/imgs/arrow_left.svg); }
+QhPaging #ButtonPrePage:disabled
+{ image: url(:/resources/imgs/arrow_left_disabled.svg); }
 QhPaging #ButtonNextPage
-{
-    image: url(:/resources/imgs/arrow_right.svg);
-}
+{ image: url(:/resources/imgs/arrow_right.svg); }
+QhPaging #ButtonNextPage:disabled
+{ image: url(:/resources/imgs/arrow_right_disabled.svg); }
 QhPaging #ButtonPrePage:hover,
 QhPaging #ButtonNextPage:hover
-{
-    background: #F0F0F0;
-}
+{ background: #F0F0F0; }
 QhPaging #ButtonMoreBegin,
 QhPaging #ButtonMoreEnd
-{
-    border: none; min-width: 28px;
-    image: url(:/resources/imgs/more.svg);
-}
+{ border: none; min-width: 28px; image: url(:/resources/imgs/more.svg); }
 QhPaging #ButtonMoreBegin:hover
-{
-    image: url(:/resources/imgs/arrow_left2.svg);
-}
+{ image: url(:/resources/imgs/arrow_left2.svg); }
 QhPaging #ButtonMoreEnd:hover
-{
-    image: url(:/resources/imgs/arrow_right2.svg);
-}
+{ image: url(:/resources/imgs/arrow_right2.svg); }
 QhPaging #ButtonIndex
-{
-    border: none;
-}
+{ border: none; }
 QhPaging #ButtonIndex:hover
-{
-    background: #F0F0F0;
-    border-radius: 2px;
-}
+{ background: #F0F0F0; border-radius: 2px; }
 QhPaging #ButtonIndex:checked
-{
-    border: 1px solid blue; color: blue;
-    border-radius: 2px;
-}
+{ border: 1px solid blue; color: blue; border-radius: 2px; }
 QhPaging #ButtonToPage
-{
-}
+{ }
 
 /* 表格 */
 QTableView

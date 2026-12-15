@@ -2,23 +2,18 @@
 #include "qhlabel_p.h"
 #include <QPainter>
 
-QhLabel::QhLabel(QWidget *parent, Qt::WindowFlags f):
-    QLabel(parent, f),
-    d(new QhLabelPrivate)
+QhLabel::QhLabel(QWidget *parent, Qt::WindowFlags f) : QLabel(parent, f), d(new QhLabelPrivate)
 {
-
 }
 
-QhLabel::QhLabel(const QString &text, QWidget *parent, Qt::WindowFlags f):
-    QLabel(QString(), parent, f),
-    d(new QhLabelPrivate)
+QhLabel::QhLabel(const QString &text, QWidget *parent, Qt::WindowFlags f) :
+    QLabel(QString(), parent, f), d(new QhLabelPrivate)
 {
     setText(text);
 }
 
 QhLabel::~QhLabel()
 {
-
 }
 
 QString QhLabel::text() const
@@ -126,7 +121,7 @@ void QhLabel::paintEvent(QPaintEvent *event)
 void QhLabelPrivate::resetText(QhLabel *label)
 {
     QString writeText;
-    auto *baseLabel = static_cast<QLabel*>(label);
+    auto *baseLabel = static_cast<QLabel *>(label);
     if (maxLine <= 1) {
         if (requiredMode != QhLabel::NoRequired) {
             writeText.append(requiredPlaceholderText);
@@ -140,7 +135,7 @@ void QhLabelPrivate::resetText(QhLabel *label)
             if (elidedText != writeText) {
                 baseLabel->setToolTip(text);
             }
-        } else if (writeText != static_cast<QLabel*>(label)->text()) {
+        } else if (writeText != static_cast<QLabel *>(label)->text()) {
             baseLabel->setText(writeText);
         }
     } else {
@@ -182,7 +177,11 @@ void QhLabelPrivate::resetText(QhLabel *label)
             // fill in the missing "..."
             for (int n = 0; !newText.isEmpty() && n < 2; ++n) {
                 lineText.append(newText.at(0));
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
                 int tw = fm.width(lineText);
+#else
+                int tw = fm.horizontalAdvance(lineText);
+#endif
                 if (tw > width)
                     break;
 
@@ -210,7 +209,11 @@ void QhLabelPrivate::drawRequired(QhLabel *label)
     qreal wheight = label->height();
     qreal wwidth = label->width();
     qreal theight = fm.height();
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
     qreal twidth = fm.width(requiredPlaceholderText + text);
+#else
+    qreal twidth = fm.horizontalAdvance(requiredPlaceholderText + text);
+#endif
     qreal x = 0, y = 0;
 
     auto align = label->alignment();
@@ -228,20 +231,5 @@ void QhLabelPrivate::drawRequired(QhLabel *label)
     }
 
     p.setPen(QColor(Qt::red));
-    p.drawText(QRectF(x + 2, y, 50, 50),
-        Qt::AlignTop | Qt::AlignLeft, requiredMarkText);
+    p.drawText(QRectF(x + 2, y, 50, 50), Qt::AlignTop | Qt::AlignLeft, requiredMarkText);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

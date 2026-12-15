@@ -6,14 +6,13 @@
 #include <QPainter>
 #include <QMouseEvent>
 #include <QKeyEvent>
+#include <QPainterPath>
 #include "qhimageutil.h"
 
-QhScreenColorPicker::QhScreenColorPicker():
-    d(new QhScreenColorPickerPrivate(this))
+QhScreenColorPicker::QhScreenColorPicker() : d(new QhScreenColorPickerPrivate(this))
 {
     // 全屏、无边框、置顶、透明背景
-    this->setWindowFlags(
-        Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool);
+    this->setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool);
     this->setAttribute(Qt::WA_TranslucentBackground);
     // this->setAttribute(Qt::WA_NoSystemBackground, false);
     // this->setAttribute(Qt::WA_TransparentForMouseEvents, false);   // 确保不穿透
@@ -23,22 +22,19 @@ QhScreenColorPicker::QhScreenColorPicker():
 
     // 覆盖所有屏幕
     QRect totalRect;
-    for (auto &screen : QGuiApplication::screens())
-        totalRect = totalRect.united(screen->geometry());
+    for (auto &screen : QGuiApplication::screens()) totalRect = totalRect.united(screen->geometry());
     this->setGeometry(totalRect);
 
     // 定时刷新放大镜
     d->timer = new QTimer(this);
-    connect(d->timer, &QTimer::timeout, d.get(),
-        &QhScreenColorPickerPrivate::updateMagnifier);
-     d->timer->start(300);
+    connect(d->timer, &QTimer::timeout, d.get(), &QhScreenColorPickerPrivate::updateMagnifier);
+    d->timer->start(300);
 
     d->updateMagnifier();
 }
 
 QhScreenColorPicker::~QhScreenColorPicker()
 {
-
 }
 
 void QhScreenColorPicker::paintEvent(QPaintEvent *event)
@@ -106,10 +102,10 @@ void QhScreenColorPicker::paintEvent(QPaintEvent *event)
 
     // 显示文本
     QString text = QString("%1 RGB(%2,%3,%4)")
-       .arg(d->currentColor.name(QColor::HexRgb).toUpper())
-       .arg(d->currentColor.red())
-       .arg(d->currentColor.green())
-       .arg(d->currentColor.blue());
+                       .arg(d->currentColor.name(QColor::HexRgb).toUpper())
+                       .arg(d->currentColor.red())
+                       .arg(d->currentColor.green())
+                       .arg(d->currentColor.blue());
     QFont font = painter.font();
     font.setPointSize(10);
     painter.setFont(font);
@@ -127,9 +123,7 @@ void QhScreenColorPicker::paintEvent(QPaintEvent *event)
     int colorTextRectW = colorRectSize + textW + space + mgs.left() + mgs.right();
 
     QRect colorTextRect(
-        d->cursorPos.x() - colorTextRectW / 2,
-        d->cursorPos.y() + cursorH,
-        colorTextRectW, colorTextRectH);
+        d->cursorPos.x() - colorTextRectW / 2, d->cursorPos.y() + cursorH, colorTextRectW, colorTextRectH);
 
     // 防止超出屏幕
     QRect screenRect = QGuiApplication::screenAt(d->cursorPos)->geometry();
@@ -141,15 +135,11 @@ void QhScreenColorPicker::paintEvent(QPaintEvent *event)
     if (colorTextRect.bottom() > localScreenRect.bottom())
         colorTextRect.moveTop(d->cursorPos.y() - colorTextRectH - 6);
 
-    QRect colorRect(
-        colorTextRect.x() + mgs.left(),
-        colorTextRect.y() + (colorTextRectH - colorRectSize) / 2,
+    QRect colorRect(colorTextRect.x() + mgs.left(), colorTextRect.y() + (colorTextRectH - colorRectSize) / 2,
         colorRectSize, colorRectSize);
 
     QRect textRect(
-        colorRect.x() + colorRect.width() + space,
-        colorTextRect.y() + (colorTextRectH - textH) / 2,
-        textW, textH);
+        colorRect.x() + colorRect.width() + space, colorTextRect.y() + (colorTextRectH - textH) / 2, textW, textH);
 
     painter.setPen(Qt::NoPen);
     painter.setBrush(QColor(0, 0, 0, 180));
@@ -188,23 +178,20 @@ void QhScreenColorPicker::keyPressEvent(QKeyEvent *event)
     if (event->key() == Qt::Key_Escape) {
         emit canceled();
         close();
-    } else if (event->key() == Qt::Key_Return ||
-               event->key() == Qt::Key_Enter) {
+    } else if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
         if (d->hasColor)
             emit colorPicked(d->currentColor);
         close();
     }
 }
 
-QhScreenColorPickerPrivate::QhScreenColorPickerPrivate(QhScreenColorPicker *colorPicker):
-    colorPicker(colorPicker)
+QhScreenColorPickerPrivate::QhScreenColorPickerPrivate(QhScreenColorPicker *colorPicker) : colorPicker(colorPicker)
 {
     qApp->installEventFilter(this);
 }
 
 QhScreenColorPickerPrivate::~QhScreenColorPickerPrivate()
 {
-
 }
 
 bool QhScreenColorPickerPrivate::eventFilter(QObject *obj, QEvent *event)
@@ -212,7 +199,7 @@ bool QhScreenColorPickerPrivate::eventFilter(QObject *obj, QEvent *event)
 #if 1
     switch (event->type()) {
     case QEvent::MouseButtonPress: {
-        auto *mouse = static_cast<QMouseEvent*>(event);
+        auto *mouse = static_cast<QMouseEvent *>(event);
         if (mouse->button() == Qt::LeftButton) {
             if (hasColor) {
                 emit colorPicker->colorPicked(currentColor);
@@ -256,14 +243,10 @@ void QhScreenColorPickerPrivate::updateMagnifier()
     int ly = cursorPos.y() - localPos.y();
 
     int r = kZoomRadius;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    magnifierPixmap = screen->grab(QRect(lx - r, ly - r, 2*r, 2*r));
-#else
-    magnifierPixmap = screen->grabWindow(0, lx - r, ly - r, 2*r, 2*r);
-#endif
+    magnifierPixmap = screen->grabWindow(0, lx - r, ly - r, 2 * r, 2 * r);
 
-//    colorPicker->setWindowOpacity(1.0);
-//    QCoreApplication::processEvents();
+    //    colorPicker->setWindowOpacity(1.0);
+    //    QCoreApplication::processEvents();
 
     captureMode = false;
     colorPicker->update();
@@ -279,13 +262,10 @@ void QhScreenColorPickerPrivate::drawMagnifier(QPainter &p)
     int size = kZoomRadius * 2 * kZoomFactor;
 
     // 放大镜区域
-    QRect zoomRect(pos.x() - size / 2,
-                   pos.y() - size / 2,
-                   size, size);
+    QRect zoomRect(pos.x() - size / 2, pos.y() - size / 2, size, size);
 
     // 把源图放大
-    QPixmap zoomed = magnifierPixmap.scaled(
-        size, size, Qt::KeepAspectRatio, Qt::FastTransformation);
+    QPixmap zoomed = magnifierPixmap.scaled(size, size, Qt::KeepAspectRatio, Qt::FastTransformation);
 
     // 裁剪成圆形
     QPainterPath clipPath;

@@ -25,12 +25,18 @@ public:
 
     bool bLineEditPageJump = true;
 
-    QhLabel *labelTotalNumber = nullptr;       // Total number of data entries
-    QHBoxLayout *layoutPageJump = nullptr;     //
-    QhLabel *labelPageJumpBegin = nullptr;     //
-    QhLineEdit *lineEditPageJump = nullptr;    // Page redirection lineEdit
-    QhLabel *labelPageJumpEnd = nullptr;       //
-    QhComboBox *comboxPageSize = nullptr;      // Page number switch combo box
+    QHBoxLayout *layoutTotal = nullptr;
+    QhLabel *labelTotalBegin = nullptr;
+    QhLabel *labelTotalNumber = nullptr; // Total number of data entries
+    QhLabel *labelTotalEnd = nullptr;
+
+    QHBoxLayout *layoutPageJump = nullptr;  //
+    QhLabel *labelPageJumpBegin = nullptr;  //
+    QhLineEdit *lineEditPageJump = nullptr; // Page redirection lineEdit
+    QhLabel *labelPageJumpEnd = nullptr;    //
+
+    QhComboBox *comboxPageSize = nullptr; // Page number switch combo box
+
     QVector<QPushButton *> buttonPages;        // page button, "1,2,3,4,5,6"
     QPushButton *buttonMoreBegin = nullptr;    // begin more button, "..."
     QPushButton *buttonMoreEnd = nullptr;      // end more button, "..."
@@ -38,6 +44,7 @@ public:
     QPushButton *pushButtonNextPage = nullptr; // next page, ">"
     QPushButton *pushButtonToPage = nullptr;   // Page jump button
 
+    QString pageCode;
     QList<QPair<int, QString> > pageSizeList; // Number per page selection list
     int nTotalNumber = 0;                     // Total number of data entries
     int nTotalPage = 1;                       // Total Pages (minimum of 1)
@@ -54,8 +61,8 @@ public:
     QButtonGroup buttonGroup;
 
 public:
-    void init();
-    void initWidgets();
+    void init(Qt::Alignment align = Qt::AlignRight);
+    void initWidgets(Qt::Alignment align);
     void setButtonNumber(QPushButton *btn, int number);
 
 public slots:

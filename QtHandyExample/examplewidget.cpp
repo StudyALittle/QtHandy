@@ -3,6 +3,7 @@
 #include <QStackedWidget>
 #include <QApplication>
 #include <QDebug>
+#include <QCloseEvent>
 #include <qhpushbutton.h>
 #include <qhwidgetutil.h>
 #include <qhwidgetzoom.h>
@@ -333,9 +334,9 @@ void ExampleWidget::initSystemTrayIcon()
         }
     });
     connect(m_systemTrayIcon, &QhSystemTrayIcon::entered, this,
-        []() { qInfo() << "systemTrayIcon startTrayMoveMessage mouse entered"; });
+        []() { qDebug() << "systemTrayIcon startTrayMoveMessage mouse entered"; });
     connect(m_systemTrayIcon, &QhSystemTrayIcon::leaved, this,
-        []() { qInfo() << "systemTrayIcon startTrayMoveMessage mouse leaved"; });
+        []() { qDebug() << "systemTrayIcon startTrayMoveMessage mouse leaved"; });
     m_systemTrayIcon->show();
 }
 

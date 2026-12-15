@@ -2,14 +2,33 @@
 #include "qhpaging_p.h"
 #include <QHBoxLayout>
 #include <QVBoxLayout>
+#include <QStandardPaths>
+#include <QApplication>
+#include <QJsonObject>
+#include <QJsonDocument>
+#include <QDir>
 
 QhPaging::QhPaging(QWidget *parent) : QWidget(parent), d(new QhPagingPrivate(this))
 {
     d->init();
 }
 
+QhPaging::QhPaging(Qt::Alignment align, QWidget *parent) : QWidget(parent), d(new QhPagingPrivate(this))
+{
+    d->init(align);
+}
+
 QhPaging::~QhPaging()
 {
+}
+
+void QhPaging::setPageCode(const QString &code)
+{
+    d->pageCode = code;
+
+    int size = QhPagingSizeManage::instance()->get(code);
+    if (size > 0)
+        setPageSize(size);
 }
 
 QList<QPair<int, QString> > QhPaging::pageSizeList()
@@ -75,7 +94,7 @@ void QhPaging::setPageSizeList(const QList<QPair<int, QString> > &lists)
 void QhPaging::setTotalNumber(int n)
 {
     d->nTotalNumber = n;
-    d->labelTotalNumber->setText(tr("共 %1 条数据").arg(d->nTotalNumber));
+    d->labelTotalNumber->setText(QString::number(d->nTotalNumber));
 
     int totalPage = d->nTotalNumber / pageSize();
     if (d->nTotalNumber % pageSize())
@@ -107,6 +126,7 @@ void QhPaging::setPageSize(int n)
             break;
         }
     }
+    QhPagingSizeManage::instance()->set(d->pageCode, n);
     setTotalNumber(d->nTotalNumber);
 }
 
@@ -141,6 +161,11 @@ void QhPaging::setButtonFixedSize(int size)
     d->pushButtonNextPage->setFixedSize(QSize(size, size));
 }
 
+QHBoxLayout *QhPaging::layoutTotal() const
+{
+    return d->layoutTotal;
+}
+
 QHBoxLayout *QhPaging::layoutPageJump() const
 {
     return d->layoutPageJump;
@@ -149,6 +174,13 @@ QHBoxLayout *QhPaging::layoutPageJump() const
 QhLineEdit *QhPaging::lineEditPageJump() const
 {
     return d->lineEditPageJump;
+}
+
+void QhPaging::setLabelTotalVisible(bool b)
+{
+    d->labelTotalBegin->setVisible(b);
+    d->labelTotalNumber->setVisible(b);
+    d->labelTotalEnd->setVisible(b);
 }
 
 void QhPaging::setPageJumpVisible(bool b)
@@ -172,11 +204,11 @@ QhPagingPrivate::~QhPagingPrivate()
 {
 }
 
-void QhPagingPrivate::init()
+void QhPagingPrivate::init(Qt::Alignment align)
 {
     p->setAttribute(Qt::WA_StyledBackground);
 
-    initWidgets();
+    initWidgets(align);
 
     connect(buttonMoreBegin, &QPushButton::clicked, this, &QhPagingPrivate::onPageIndexMoreClicked);
     connect(buttonMoreEnd, &QPushButton::clicked, this, &QhPagingPrivate::onPageIndexMoreClicked);
@@ -187,8 +219,14 @@ void QhPagingPrivate::init()
     connect(
         comboxPageSize, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &QhPagingPrivate::onPageSizeChanged);
 
-    p->setPageSizeList({{5, tr("5 条/页")}, {10, tr("10 条/页")}, {15, tr("15 条/页")}, {20, tr("20 条/页")},
-        {30, tr("30 条/页")}, {50, tr("50 条/页")}});
+    QList<QPair<int, QString> > pageList;
+    pageList.append({5, tr("5 条/页")});
+    pageList.append({10, tr("10 条/页")});
+    pageList.append({20, tr("20 条/页")});
+    pageList.append({50, tr("50 条/页")});
+    pageList.append({100, tr("100 条/页")});
+    pageList.append({200, tr("200 条/页")});
+    p->setPageSizeList(pageList);
     p->setPageSize(20);
 
     p->setTotalNumber(0);
@@ -197,9 +235,12 @@ void QhPagingPrivate::init()
     p->setButtonPageMinWidth(nButtonPageMinWidth);
 }
 
-void QhPagingPrivate::initWidgets()
+void QhPagingPrivate::initWidgets(Qt::Alignment align)
 {
     /// [Total of 10 data entries] [<][1][...][4][5][6][7][8][...][100] jump[ 10 ]page[jump] [ 5count/page V ]
+
+    labelTotalBegin = new QhLabel(tr("共"));
+    labelTotalEnd = new QhLabel(tr("条"));
 
     labelTotalNumber = new QhLabel;       // Total number of data entries
     lineEditPageJump = new QhLineEdit;    // Page redirection lineEdit
@@ -210,6 +251,8 @@ void QhPagingPrivate::initWidgets()
     pushButtonNextPage = new QPushButton; // next page, ">"
     // pushButtonToPage = new QPushButton;         // Page jump button
 
+    labelTotalBegin->setObjectName("LabelTotalBegin");
+    labelTotalEnd->setObjectName("LabelTotalEnd");
     labelTotalNumber->setObjectName("LabelTotalNumber");
     pushButtonPrePage->setObjectName("ButtonPrePage");
     pushButtonNextPage->setObjectName("ButtonNextPage");
@@ -245,6 +288,13 @@ void QhPagingPrivate::initWidgets()
     // layout
     auto *ly = new QHBoxLayout(p);
 
+    layoutTotal = new QHBoxLayout;
+    layoutTotal->addWidget(labelTotalBegin);
+    layoutTotal->addWidget(labelTotalNumber);
+    layoutTotal->addWidget(labelTotalEnd);
+    layoutTotal->setContentsMargins(0, 0, 0, 0);
+    layoutTotal->setSpacing(6);
+
     // page buttons
     auto *lyPages = new QHBoxLayout;
     lyPages->addWidget(pushButtonPrePage);
@@ -269,11 +319,14 @@ void QhPagingPrivate::initWidgets()
     layoutPageJump->setContentsMargins(0, 0, 0, 0);
     layoutPageJump->setSpacing(2);
 
-    ly->addStretch(1);
-    ly->addWidget(labelTotalNumber);
+    if (align == Qt::AlignRight || align == Qt::AlignHCenter)
+        ly->addStretch(1);
+    ly->addLayout(layoutTotal);
     ly->addLayout(lyPages);
     ly->addLayout(layoutPageJump);
     ly->addWidget(comboxPageSize);
+    if (align == Qt::AlignLeft || align == Qt::AlignHCenter)
+        ly->addStretch(1);
     ly->setContentsMargins(0, 0, 0, 0);
     ly->setSpacing(10);
 }
@@ -324,6 +377,7 @@ void QhPagingPrivate::onPageSizeChanged(int index)
         return;
 
     nPageSize = pageSize;
+    QhPagingSizeManage::instance()->set(pageCode, pageSize);
     emit p->pageSizeChanged(pageSize);
 }
 
@@ -462,4 +516,146 @@ void QhPagingPrivate::toPageIndex(int index)
         emit p->pageIndexChanged(index);
     }
     resetPage();
+}
+
+QhPagingSizeProxy::~QhPagingSizeProxy()
+{
+}
+
+QString QhPagingSizeProxy::appName() const
+{
+    return _appName;
+}
+
+void QhPagingSizeProxy::setAppName(const QString &name)
+{
+    _appName = name;
+}
+
+void QhPagingSizeProxy::set(const QString &pageCode, int pageSize)
+{
+    _sizes[pageCode] = pageSize;
+    save(QString());
+}
+
+void QhPagingSizeProxy::remove(const QString &pageCode)
+{
+    _sizes.remove(pageCode);
+    save(pageCode);
+}
+
+int QhPagingSizeProxy::get(const QString &pageCode)
+{
+    if (_sizes.contains(pageCode))
+        return _sizes.value(pageCode);
+
+    QString fileName = getFilePath();
+    QFile file(fileName);
+    if (!file.open(QFile::ReadOnly | QFile::Text)) {
+        return 0;
+    }
+
+    auto obj = QJsonDocument::fromJson(file.readAll()).object();
+    if (obj.contains(pageCode)) {
+        int size = obj.value(pageCode).toInt();
+        _sizes[pageCode] = size;
+        return size;
+    }
+
+    return 0;
+}
+
+QString QhPagingSizeProxy::getFilePath() const
+{
+    QString appName = _appName.isEmpty() ? QApplication::applicationName() : _appName;
+    QString newDir = QString("%1/%2").arg(QStandardPaths::writableLocation(QStandardPaths::TempLocation), appName);
+    QDir dir(newDir);
+    if (!dir.exists()) {
+        dir.mkpath(newDir);
+    }
+    return newDir + "/paging_size_record.json";
+}
+
+void QhPagingSizeProxy::save(const QString &removeCode)
+{
+    QString fileName = getFilePath();
+    QFile file(fileName);
+
+    QByteArray data;
+    if (file.open(QFile::ReadOnly | QFile::Text)) {
+        data = file.readAll();
+        file.close();
+    }
+
+    auto obj = QJsonDocument::fromJson(data).object();
+    if (!removeCode.isEmpty() && obj.contains(removeCode)) {
+        obj.remove(removeCode);
+    }
+    for (auto it = _sizes.begin(); it != _sizes.end(); ++it) {
+        obj[it.key()] = it.value();
+    }
+
+    if (file.open(QFile::WriteOnly | QFile::Truncate | QFile::Text)) {
+        auto out = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+        file.write(out);
+        file.close();
+    }
+}
+
+QhPagingSizeManage *QhPagingSizeManage::instance()
+{
+    static QhPagingSizeManage s_instance;
+    return &s_instance;
+}
+
+QhPagingSizeManage::QhPagingSizeManage() : _bRecord(true), _proxy(new QhPagingSizeProxy)
+{
+}
+
+QhPagingSizeManage::~QhPagingSizeManage()
+{
+    if (_proxy)
+        delete _proxy;
+    _proxy = nullptr;
+}
+
+bool QhPagingSizeManage::isRecord() const
+{
+    return _bRecord;
+}
+
+void QhPagingSizeManage::setRecord(bool b)
+{
+    _bRecord = b;
+}
+
+QhPagingSizeProxy *QhPagingSizeManage::proxy() const
+{
+    return _proxy;
+}
+
+void QhPagingSizeManage::setProxy(QhPagingSizeProxy *proxy)
+{
+    if (_proxy)
+        delete _proxy;
+    _proxy = proxy;
+}
+
+int QhPagingSizeManage::get(const QString &pageCode)
+{
+    if (_bRecord && _proxy && !pageCode.isEmpty())
+        return _proxy->get(pageCode);
+    return 0;
+}
+
+void QhPagingSizeManage::set(const QString &pageCode, int pageSize)
+{
+    if (_bRecord && _proxy && !pageCode.isEmpty())
+        _proxy->set(pageCode, pageSize);
+}
+
+void QhPagingSizeManage::remove(const QString &pageCode)
+{
+    if (_bRecord && _proxy && !pageCode.isEmpty())
+        _proxy->remove(pageCode);
 }

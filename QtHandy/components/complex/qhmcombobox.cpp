@@ -3,6 +3,7 @@
 #include <QCheckBox>
 #include <QGuiApplication>
 #include <QStyleHints>
+#include <QMouseEvent>
 
 QhMComboBox::QhMComboBox(QWidget *parent) : QhComboBox(parent), d(new QhMComboBoxPrivate(this))
 {

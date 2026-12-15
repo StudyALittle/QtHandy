@@ -129,7 +129,7 @@ void QhStyle::replaceQssSize(const QString &replaceName, QString &qss, int fromE
     int lidxEd = qss.indexOf(";", lidx);
     if (lidxEd >= 0 && lidxBg >= 0) {
         QString value = qss.mid(lidxBg + 1, lidxEd - lidxBg - 1).trimmed();
-        QStringList strs = value.split(" ", QString::SkipEmptyParts);
+        QStringList strs = value.split(" ", Qt_SkipEmptyParts);
         QString rpText;
         foreach (auto str, strs) {
             qreal fpx = 0;
@@ -161,7 +161,7 @@ QMargins QhStyle::stringToMargins(const QString &str)
     // 10px 20px 30px;      /* 10px top, 20px left/right, 30px bottom */
     // 10px 20px 30px 40px; /* 10px top, 20px right, 30px bottom, 40px left */
     QMargins mgs;
-    auto ss = str.split(" ", QString::SkipEmptyParts);
+    auto ss = str.split(" ", Qt_SkipEmptyParts);
     if (ss.size() == 1) {
         int val = stringToQreal(ss.first());
         return QMargins(val, val, val, val);
