@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>选择/单选选中</title>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="组件" transform="translate(-50.000000, -338.000000)">
+            <g id="选择/单选选中" transform="translate(50.000000, 338.000000)">
+                <rect id="Rectangle-271" stroke="#141414" fill="#FFFFFF" x="0.5" y="0.5" width="15" height="15" rx="7.5"></rect>
+                <circle id="Oval-1-Copy-5" fill="#141414" cx="8" cy="8" r="4"></circle>
+            </g>
+        </g>
+    </g>
+</svg>

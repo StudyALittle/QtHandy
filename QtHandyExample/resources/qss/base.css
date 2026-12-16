@@ -18,8 +18,11 @@
 
 /* 输入框-通用样式 */
 QhLineEdit
+{ qproperty-pLayoutMargins: "1px 1px 1px 1px"; }
+QhLineEdit,
+QComboBox,
+QAbstractSpinBox
 {
-    qproperty-pLayoutMargins: "1px 1px 1px 1px"; /* Same as border width */
     border: 1px solid #DCDFE6; border-radius: 4px;
     padding: 8px 6px 8px 6px; color: #333333;
 }
@@ -76,6 +79,54 @@ QhLineEditDateTime #LabelText
 QhLineEditDateTime #LabelTo
 { color: #333333; }
 
+/* 下拉框 */
+QComboBox:hover
+{ background: #F0F0F0; }
+QComboBox::drop-down
+{
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 30px; border: none;
+    border-top-right-radius: 4px; border-bottom-right-radius: 4px;
+}
+QComboBox::down-arrow
+{ image: url(:/resources/imgs/button/arrow_down.svg); width: 16px; height: 16px; }
+QComboBox::down-arrow:on
+{ image: url(:/resources/imgs/button/arrow_down.svg); }
+QComboBox::down-arrow:disabled
+{ image: none; }
+QComboBox QListView::item
+{ height: 32px; }
+QComboBox #lineEditText
+{ padding: 0px; border: none;  }
+/* QSpinBox */
+QAbstractSpinBox::up-button {
+    subcontrol-origin: border;
+    subcontrol-position: top right;
+    width: 20px; border-none;
+    background: transparent;
+    padding-top: 4px; padding-right: 4px;
+}
+QAbstractSpinBox::up-arrow,
+QAbstractSpinBox::up-arrow:pressed,
+QAbstractSpinBox::up-arrow:disabled, QAbstractSpinBox::up-arrow:off
+{ image: url(:/resources/imgs/button/arrow_up.svg); width: 16px; height: 12px; }
+QAbstractSpinBox::up-arrow:hover
+{ image: url(:/resources/imgs/button/arrow_up.svg[#333333]); width: 16px; height: 12px; }
+QAbstractSpinBox::down-button {
+    subcontrol-origin: border;
+    subcontrol-position: bottom right;
+    width: 20px; border-none;
+    background: transparent;
+    padding-bottom: 4px; padding-right: 4px;
+}
+QAbstractSpinBox::down-arrow,
+QAbstractSpinBox::down-arrow:pressed,
+QAbstractSpinBox::down-arrow:disabled, QAbstractSpinBox::down-arrow:off
+{ image: url(:/resources/imgs/button/arrow_down.svg); width: 16px; height: 12px; }
+QAbstractSpinBox::down-arrow:hover
+{ image: url(:/resources/imgs/button/arrow_down.svg[#333333]); width: 16px; height: 12px; }
+
 /* 文本编辑器 */
 QhTextEdit
 {
@@ -85,6 +136,32 @@ QhTextEdit
 }
 QhTextEdit QLabel
 { font-size: 12px; color: gray; }
+
+/*单选框、复选框*/
+QCheckBox, QRadioButton
+{
+    font-weight: 400; font-size: 14px; color: #333333;
+}
+QCheckBox::indicator, QRadioButton::indicator
+{
+    width: 20px; height: 20px;
+}
+QCheckBox::indicator:unchecked { image: url(:/resources/imgs/button/checkbox_unchecked.svg); }
+QCheckBox::indicator:unchecked:hover { image: url(:/resources/imgs/button/checkbox_unchecked_hover.svg); }
+QCheckBox::indicator:unchecked:pressed { image: url(:/resources/imgs/button/checkbox_unchecked_hover.svg); }
+QCheckBox::indicator:checked { image: url(:/resources/imgs/button/checkbox_checked.svg); }
+QCheckBox::indicator:checked:hover { image: url(:/resources/imgs/button/checkbox_checked.svg); }
+QCheckBox::indicator:checked:pressed { image: url(:/resources/imgs/button/checkbox_checked.svg); }
+QCheckBox::indicator:indeterminate { image: url(:/resources/imgs/button/checkbox_indeterminate.svg); }
+QCheckBox::indicator:indeterminate:hover { image: url(:/resources/imgs/button/checkbox_indeterminate.svg); }
+QCheckBox::indicator:indeterminate:pressed { image: url(:/resources/imgs/button/checkbox_indeterminate.svg); }
+
+QRadioButton::indicator::unchecked { image: url(:/resources/imgs/button/radio_unchecked.svg); }
+QRadioButton::indicator:unchecked:hover { image: url(:/resources/imgs/button/radio_unchecked_hover.svg); }
+QRadioButton::indicator:unchecked:pressed { image: url(:/resources/imgs/button/radio_unchecked_hover.svg); }
+QRadioButton::indicator::checked { image: url(:/resources/imgs/button/radio_checked.svg); }
+QRadioButton::indicator:checked:hover { image: url(:/resources/imgs/button/radio_checked.svg); }
+QRadioButton::indicator:checked:pressed { image: url(:/resources/imgs/button/radio_checked.svg); }
 
 /* Paging 分页 */
 QhPaging

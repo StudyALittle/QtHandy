@@ -336,11 +336,11 @@ void QhPagingPrivate::setButtonNumber(QPushButton *btn, int num)
     btn->setText(QString::number(num));
     buttonPageIndexs[btn] = num;
 
-    int fixedWeight = nButtonPageMinWidth;
+    int fixedWidth = nButtonPageMinWidth;
     QString calcText;
     if (num <= 99) {
-        if (btn->width() != fixedWeight)
-            btn->setFixedWidth(fixedWeight);
+        if (btn->width() != fixedWidth)
+            btn->setFixedWidth(fixedWidth);
         return;
     } else if (num <= 999) {
         calcText = "999";
@@ -361,10 +361,10 @@ void QhPagingPrivate::setButtonNumber(QPushButton *btn, int num)
     }
 
     QFontMetrics fm(btn->font());
-    fixedWeight = fm.horizontalAdvance(calcText) + 8 * 2;
+    fixedWidth = fm.horizontalAdvance(calcText) + 8 * 2;
 
-    if (btn->width() != fixedWeight)
-        btn->setFixedWidth(fixedWeight);
+    if (btn->width() != fixedWidth)
+        btn->setFixedWidth(fixedWidth);
 }
 
 void QhPagingPrivate::onPageSizeChanged(int index)

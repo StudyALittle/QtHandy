@@ -12,9 +12,13 @@
 #include <qhwidgetzoom.h>
 #include "generalwidget.h"
 
-PopupWidget::PopupWidget(QWidget *parent) : QWidget(parent)
+PopupWidget::PopupWidget(QWidget *parent) : QScrollArea(parent)
 {
-    auto *ly = new QVBoxLayout(this);
+    auto *contentWidget = new QWidget;
+    this->setWidget(contentWidget);
+    this->setWidgetResizable(true);
+
+    auto *ly = new QVBoxLayout(contentWidget);
     ly->setSpacing(26);
     {
         auto *gly = new QGridLayout;

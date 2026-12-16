@@ -1,9 +1,10 @@
 ﻿#ifndef PAGINGWIDGET_H
 #define PAGINGWIDGET_H
 
+#include <QScrollArea>
 #include <qhpage.h>
 
-class PagingWidget : public QWidget, public QhPage
+class PagingWidget : public QScrollArea, public QhPage
 {
     Q_OBJECT
 

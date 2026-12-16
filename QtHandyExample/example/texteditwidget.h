@@ -1,9 +1,10 @@
 ﻿#ifndef TEXTEDITWIDGET_H
 #define TEXTEDITWIDGET_H
 
+#include <QScrollArea>
 #include <qhpage.h>
 
-class TextEditWidget : public QWidget, public QhPage
+class TextEditWidget : public QScrollArea, public QhPage
 {
     Q_OBJECT
 

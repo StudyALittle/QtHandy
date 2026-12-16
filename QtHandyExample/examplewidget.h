@@ -21,6 +21,7 @@ public:
         Basic_Label,
         Basic_LineEdit,
         Basic_TextEdit,
+        Basic_ProgressBar,
 
         Complex, // 复杂
         Complex_DataTime,

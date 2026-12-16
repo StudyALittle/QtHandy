@@ -1,9 +1,10 @@
 ﻿#ifndef LINEEDITWIDGET_H
 #define LINEEDITWIDGET_H
 
+#include <QScrollArea>
 #include <qhpage.h>
 
-class LineEditWidget : public QWidget, public QhPage
+class LineEditWidget : public QScrollArea, public QhPage
 {
     Q_OBJECT
 

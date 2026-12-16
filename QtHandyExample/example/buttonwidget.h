@@ -1,9 +1,10 @@
 ﻿#ifndef BUTTONWIDGET_H
 #define BUTTONWIDGET_H
 
+#include <QScrollArea>
 #include <qhpage.h>
 
-class ButtonWidget : public QWidget, public QhPage
+class ButtonWidget : public QScrollArea, public QhPage
 {
     Q_OBJECT
 

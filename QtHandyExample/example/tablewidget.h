@@ -1,10 +1,11 @@
 ﻿#ifndef TABLEWIDGET_H
 #define TABLEWIDGET_H
 
+#include <QScrollArea>
 #include <qhpage.h>
 #include <qhtablewidget.h>
 
-class TableWidget : public QWidget, public QhPage
+class TableWidget : public QScrollArea, public QhPage
 {
     Q_OBJECT
 

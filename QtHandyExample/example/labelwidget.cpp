@@ -2,9 +2,13 @@
 #include <QLayout>
 #include <qhlabel.h>
 
-LabelWidget::LabelWidget(QWidget *parent) : QWidget(parent)
+LabelWidget::LabelWidget(QWidget *parent) : QScrollArea(parent)
 {
-    auto *ly = new QVBoxLayout(this);
+    auto *contentWidget = new QWidget;
+    this->setWidget(contentWidget);
+    this->setWidgetResizable(true);
+
+    auto *ly = new QVBoxLayout(contentWidget);
     {
         auto *label = new QhLabel("Normal Labels");
         label->setStyleSheet("font-size: 16px; font-weight: 600;");

@@ -55,6 +55,16 @@ QString QhProgressBar::fixedText() const
     return d->fixedText;
 }
 
+qreal QhProgressBar::chunkWidth() const
+{
+    return d->chunkWidth;
+}
+
+qreal QhProgressBar::chunkSpacing() const
+{
+    return d->chunkSpacing;
+}
+
 void QhProgressBar::setType(Type type)
 {
     d->type = type;
@@ -106,6 +116,18 @@ void QhProgressBar::setSecondaryTextPen(const QPen &pen)
 void QhProgressBar::setFixedText(const QString &text)
 {
     d->fixedText = text;
+    this->update();
+}
+
+void QhProgressBar::setChunkWidth(qreal width)
+{
+    d->chunkWidth = width;
+    this->update();
+}
+
+void QhProgressBar::setChunkSpacing(qreal spacing)
+{
+    d->chunkSpacing = spacing;
     this->update();
 }
 
@@ -178,6 +200,11 @@ void QhProgressBar::paintEvent(QPaintEvent *e)
         d->drawText(p);
         break;
     }
+    case StepLine: {
+        d->drawStepLine(p);
+        d->drawText(p);
+        break;
+    }
     case Circle: {
         d->drawCircle(p);
         d->drawText(p);
@@ -201,9 +228,29 @@ QhProgressBarPrivate::~QhProgressBarPrivate()
 {
 }
 
-void QhProgressBarPrivate::drawLine(QPainter &p)
+QString QhProgressBarPrivate::writeText()
+{
+    qreal max = pBar->maximum();
+    qreal val = pBar->value();
+    return fixedText.isEmpty() ? (QString::number((val / max) * 100) + "%") : fixedText;
+}
+
+qreal QhProgressBarPrivate::barWidth(QPainter &p)
 {
     qreal w = pBar->width();
+    if (textAlign == QhProgressBar::AlignOutRight) {
+        // 计算文本宽度
+        QFontMetricsF fm(p.font());
+        qreal tl = fm.horizontalAdvance(writeText());
+        w -= tl;
+        w -= 12; // space
+    }
+    return w;
+}
+
+void QhProgressBarPrivate::drawLine(QPainter &p)
+{
+    qreal w = barWidth(p);
     qreal h = pBar->height();
     qreal radius = h / 2.0f;
 
@@ -291,6 +338,48 @@ void QhProgressBarPrivate::drawLine(QPainter &p)
 
         path = path.subtracted(pathSub);
         p.fillPath(path, brush);
+    }
+    p.restore();
+}
+
+void QhProgressBarPrivate::drawStepLine(QPainter &p)
+{
+    qreal w = barWidth(p);
+    qreal h = pBar->height();
+
+    if (w <= 0)
+        return;
+
+    qreal max = pBar->maximum();
+    qreal val = pBar->value();
+
+    // 分多块绘制
+    // 多少块
+    int count = w / chunkWidth;
+    if (count <= 0) {
+        drawLine(p);
+        return;
+    }
+    // 真实块宽度
+    qreal relChunkWidth = (w - (chunkSpacing * (count - 1))) / (qreal)count;
+    // 计算多少块需要绘制颜色
+    qreal dDCnt = (val / max) * (qreal)count;
+    if (dDCnt < count) {
+        double truncated = std::trunc(dDCnt); // 向零取整
+        if (!qFuzzyCompare(dDCnt, truncated)) {
+            dDCnt++;
+        }
+    }
+
+    QColor backgroundColor = background;
+    QColor chunkColor = chunkBackground;
+    qreal x = 0;
+    p.save();
+    for (int i = 0; i < count; ++i) {
+        QRectF rect(x, 0, relChunkWidth, h);
+        p.fillRect(rect, i < dDCnt ? chunkColor : backgroundColor);
+        x += relChunkWidth;
+        x += chunkSpacing;
     }
     p.restore();
 }
@@ -469,7 +558,8 @@ void QhProgressBarPrivate::drawDashboard(QPainter &p)
     qreal ciangle = qCos(riangle);             // qCos
 
     qreal lb = (dh * ciangle) / (ciangle + 1);
-    qreal r = dh - lb;
+    // qreal r = dh - lb; // 半径
+    qreal r = dh / 2.0f; // 半径
 
     qreal val = pBar->value();
     qreal max = pBar->maximum();
@@ -486,7 +576,9 @@ void QhProgressBarPrivate::drawDashboard(QPainter &p)
             brush.setColorAt(0.0, gradients.first().color);
             brush.setColorAt(1.0, gradients.last().color);
             for (auto &item : gradients) {
-                brush.setColorAt(item.pos * 360.0f / angle, item.color);
+                qreal pos = item.pos * 360.0f / angle;
+                if (pos >= 0 && pos <= 1)
+                    brush.setColorAt(pos, item.color);
             }
 
             fillDashboard(rect, angle, (val / max), brush);
@@ -502,6 +594,7 @@ void QhProgressBarPrivate::drawText(QPainter &p)
     QhProgressBar::TextAlign tAlign = QhProgressBar::AlignCenter;
     switch (type) {
     case QhProgressBar::Line:
+    case QhProgressBar::StepLine:
         tAlign = textAlign;
         break;
     default:
@@ -510,7 +603,7 @@ void QhProgressBarPrivate::drawText(QPainter &p)
 
     qreal max = pBar->maximum();
     qreal val = pBar->value();
-    QString text = QString::number((val / max) * 100) + "%";
+    QString text = writeText();
 
     qreal mg = 4;
     qreal pw = pBar->width() * (val / max);
@@ -526,7 +619,7 @@ void QhProgressBarPrivate::drawText(QPainter &p)
     }
     case QhProgressBar::AlignCenter: {
         if (this->secondaryText.isEmpty()) {
-            p.drawText(pBar->rect(), Qt::AlignCenter, fixedText.isEmpty() ? text : fixedText);
+            p.drawText(pBar->rect(), Qt::AlignCenter, text);
         } else {
             int space = 12;
             auto rect = pBar->rect();
@@ -534,14 +627,7 @@ void QhProgressBarPrivate::drawText(QPainter &p)
             QRect rectBottom =
                 QRect(rect.x(), rect.y() + rect.height() / 2 + space / 2, rect.width(), rect.height() / 2 - space / 2);
 
-            p.drawText(rectTop, Qt::AlignHCenter | Qt::AlignBottom, fixedText.isEmpty() ? text : fixedText);
-
-            //            QPen pen;
-            //            pen.setColor(Qt::red);
-            //            p.setPen(pen);
-            //            QFont font;
-            //            font.setPixelSize(12);
-            //            p.setFont(font);
+            p.drawText(rectTop, Qt::AlignHCenter | Qt::AlignBottom, text);
             p.setFont(secondaryTextFont);
             p.setPen(secondaryTextPen);
             p.drawText(rectBottom, Qt::AlignHCenter | Qt::AlignTop, this->secondaryText);
@@ -554,7 +640,8 @@ void QhProgressBarPrivate::drawText(QPainter &p)
         p.drawText(rect, Qt::AlignVCenter | Qt::AlignLeft, text);
         break;
     }
-    case QhProgressBar::AlignRight: {
+    case QhProgressBar::AlignRight:
+    case QhProgressBar::AlignOutRight: {
         QRect rect = pBar->rect();
         rect.setRight(rect.right() - mg);
         p.drawText(rect, Qt::AlignVCenter | Qt::AlignRight, text);

@@ -1,9 +1,10 @@
 ﻿#ifndef LABELWIDGET_H
 #define LABELWIDGET_H
 
+#include <QScrollArea>
 #include <qhpage.h>
 
-class LabelWidget : public QWidget, public QhPage
+class LabelWidget : public QScrollArea, public QhPage
 {
     Q_OBJECT
 

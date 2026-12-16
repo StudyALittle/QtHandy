@@ -11,18 +11,13 @@
 #include <qhwidgetzoom.h>
 #include "generalwidget.h"
 
-LineEditWidget::LineEditWidget(QWidget *parent) : QWidget(parent)
+LineEditWidget::LineEditWidget(QWidget *parent) : QScrollArea(parent)
 {
-    auto *sw = new QScrollArea;
-    auto *w = new QWidget;
-    sw->setWidget(w);
-    sw->setWidgetResizable(true);
+    auto *contentWidget = new QWidget;
+    this->setWidget(contentWidget);
+    this->setWidgetResizable(true);
 
-    auto *mly = new QVBoxLayout(this);
-    mly->setContentsMargins(0, 0, 0, 0);
-    mly->addWidget(sw);
-
-    auto *ly = new QVBoxLayout(w);
+    auto *ly = new QVBoxLayout(contentWidget);
     ly->setSpacing(26);
 
     // 样式参考qss/base.css文件的 [输入框]

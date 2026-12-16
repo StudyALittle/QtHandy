@@ -9,25 +9,29 @@
 #include <qhwidgetutil.h>
 #include "generalwidget.h"
 
-ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
+ButtonWidget::ButtonWidget(QWidget *parent) : QScrollArea(parent)
 {
-    auto createButton = [](const QString &name, const QString &qss) -> QPushButton* {
+    auto createButton = [](const QString &name, const QString &qss) -> QPushButton * {
         auto *btn = new QPushButton(name);
         btn->setStyleSheet(QhWidgetZoom::instance().zoomQssPx(qss));
         return btn;
     };
-    auto createCustomButton = [](const QString &name, const QString &qss) -> QhPushButton* {
+    auto createCustomButton = [](const QString &name, const QString &qss) -> QhPushButton * {
         auto *btn = new QhPushButton(name);
         btn->setStyleSheet(QhWidgetZoom::instance().zoomQssPx(qss));
         return btn;
     };
-    auto createLoadingButton = [](const QString &name, const QString &qss) -> QhLoadingButton* {
+    auto createLoadingButton = [](const QString &name, const QString &qss) -> QhLoadingButton * {
         auto *btn = new QhLoadingButton(name);
         btn->setStyleSheet(QhWidgetZoom::instance().zoomQssPx(qss));
         return btn;
     };
 
-    auto *ly = new QVBoxLayout(this);
+    auto *contentWidget = new QWidget;
+    this->setWidget(contentWidget);
+    this->setWidgetResizable(true);
+
+    auto *ly = new QVBoxLayout(contentWidget);
     ly->setSpacing(26);
     {
         auto *gly = new QGridLayout;
@@ -36,28 +40,32 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
 
         QString style1 =
             "QPushButton "
-            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: transparent; color: #606266; }\n"
+            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: transparent; color: "
+            "#606266; }\n"
             "QPushButton:hover"
             "{ color: #66B1FF; border-color: #DCDFE6; background: #ECF5FF; }\n"
             "QPushButton:pressed"
             "{ border-color: #66B1FF; }";
         QString style2 =
             "QPushButton "
-            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #409EFF; background: #409EFF; color: #FFFFFF; }\n"
+            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #409EFF; background: #409EFF; color: #FFFFFF; "
+            "}\n"
             "QPushButton:hover"
             "{ border-color: #66B1FF; background: #66B1FF; }\n"
             "QPushButton:pressed"
             "{ background: #3787E5; }";
         QString style3 =
             "QPushButton "
-            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #E6A23C; background: #E6A23C; color: #FFFFFF; }\n"
+            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #E6A23C; background: #E6A23C; color: #FFFFFF; "
+            "}\n"
             "QPushButton:hover"
             "{ border-color: #EBB563; background: #EBB563; }\n"
             "QPushButton:pressed"
             "{ background: #CF943C; }";
         QString style4 =
             "QPushButton "
-            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #F56C6C; background: #F56C6C; color: #FFFFFF; }\n"
+            "{ padding: 8px 12px; border-radius: 4px; border: 1px solid #F56C6C; background: #F56C6C; color: #FFFFFF; "
+            "}\n"
             "QPushButton:hover"
             "{ border-color: #F78989; background: #F78989; }\n"
             "QPushButton:pressed"
@@ -228,7 +236,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
         btn2->iconRight()->setVisible(false);
         {
             // Content centered
-            auto *btnLy =  static_cast<QHBoxLayout*>(btn2->layout());
+            auto *btnLy = static_cast<QHBoxLayout *>(btn2->layout());
             btnLy->insertStretch(0, 1);
             btnLy->addStretch(1);
             btnLy->setSpacing(6);
@@ -243,7 +251,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
         btn3->iconLeft()->setVisible(false);
         {
             // Content centered
-            auto *btnLy =  static_cast<QHBoxLayout*>(btn3->layout());
+            auto *btnLy = static_cast<QHBoxLayout *>(btn3->layout());
             btnLy->insertStretch(0, 1);
             btnLy->addStretch(1);
             btnLy->setSpacing(6);
@@ -267,7 +275,8 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
 
         QString style1 =
             "QPushButton"
-            "{ color: #1296DB; padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: transparent; }\n"
+            "{ color: #1296DB; padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: "
+            "transparent; }\n"
             "QPushButton #LabelText"
             "{ color: #1296DB; }"
             "QPushButton #LabelText[qstate=\"hover\"]"
@@ -323,9 +332,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
             btn3->startDelay(2000, 2000);
             btn3->setEnabled(false);
             btn3->setText(tr("等待加载"));
-            QTimer::singleShot(3000, btn3, [btn3]() {
-                btn3->stop();
-            });
+            QTimer::singleShot(3000, btn3, [btn3]() { btn3->stop(); });
         });
         connect(btn3, &QhLoadingButton::spinStateChanged, this, [btn3](int newState, int oldState) {
             Q_UNUSED(oldState)
@@ -345,9 +352,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
             btn4->startDelay(2000, 2000);
             btn4->setEnabled(false);
             btn4->setText(tr("等待加载"));
-            QTimer::singleShot(1000, btn4, [btn4]() {
-                btn4->stop();
-            });
+            QTimer::singleShot(1000, btn4, [btn4]() { btn4->stop(); });
         });
         connect(btn4, &QhLoadingButton::spinStateChanged, this, [btn4](int newState, int oldState) {
             Q_UNUSED(oldState)
@@ -363,7 +368,8 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
 
         QString style5 =
             "QPushButton"
-            "{ color: #1296DB; padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: transparent; }\n"
+            "{ color: #1296DB; padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: "
+            "transparent; }\n"
             "QPushButton #LabelText"
             "{ color: #1296DB; }"
             "QPushButton #LabelText[qstate=\"hover\"]"
@@ -403,7 +409,8 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
 
         QString style6 =
             "QPushButton"
-            "{ color: #1296DB; padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: transparent; }\n"
+            "{ color: #1296DB; padding: 8px 12px; border-radius: 4px; border: 1px solid #DCDFE6; background: "
+            "transparent; }\n"
             "QPushButton #LabelText"
             "{ color: #1296DB; }"
             "QPushButton #LabelText[qstate=\"hover\"]"
@@ -432,9 +439,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QWidget(parent)
             btn6->startDelay(2000, 2000);
             btn6->setEnabled(false);
             btn6->setText(tr("等待加载"));
-            QTimer::singleShot(3000, btn6, [btn6]() {
-                btn6->stop(true);
-            });
+            QTimer::singleShot(3000, btn6, [btn6]() { btn6->stop(true); });
         });
         connect(btn6, &QhLoadingButton::spinStateChanged, this, [btn6](int newState, int oldState) {
             Q_UNUSED(oldState)

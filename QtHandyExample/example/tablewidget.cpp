@@ -58,9 +58,13 @@ void initTableStyle(QhTableWidget *tableWidget)
         [processGSEffect](QTableWidget *table, bool bOverlap) { processGSEffect(table, bOverlap, false); });
 }
 
-TableWidget::TableWidget(QWidget *parent) : QWidget(parent)
+TableWidget::TableWidget(QWidget *parent) : QScrollArea(parent)
 {
-    auto *ly = new QVBoxLayout(this);
+    auto *contentWidget = new QWidget;
+    this->setWidget(contentWidget);
+    this->setWidgetResizable(true);
+
+    auto *ly = new QVBoxLayout(contentWidget);
     if (1) {
         int paddingLeft = 12;
         QMargins itemMgs(paddingLeft, 8, 0, 8);

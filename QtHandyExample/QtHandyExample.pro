@@ -23,6 +23,7 @@ SOURCES += \
     example/lineeditwidget.cpp \
     example/pagingwidget.cpp \
     example/popupwidget.cpp \
+    example/progressbarwidget.cpp \
     example/tablewidget.cpp \
     example/texteditwidget.cpp \
     examplewidget.cpp \
@@ -37,6 +38,7 @@ HEADERS += \
     example/lineeditwidget.h \
     example/pagingwidget.h \
     example/popupwidget.h \
+    example/progressbarwidget.h \
     example/tablewidget.h \
     example/texteditwidget.h \
     examplewidget.h

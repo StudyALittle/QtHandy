@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>形状结合</title>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="组件" transform="translate(-169.000000, -314.000000)" fill="#1677FF">
+            <g id="Icon/Checkbox-Selected" transform="translate(169.000000, 314.000000)">
+                <path d="M12.0037973,0 C14.2108391,0 16,1.78883037 16,3.99620271 L16,12.0037973 C16,14.2108391 14.2111696,16 12.0037973,16 L3.99620271,16 C1.78916089,16 0,14.2111696 0,12.0037973 L0,3.99620271 C0,1.78916089 1.78883037,0 3.99620271,0 L12.0037973,0 Z M12,8 L4,8 L4,9 L12,9 L12,8 Z" id="形状结合"></path>
+            </g>
+        </g>
+    </g>
+</svg>

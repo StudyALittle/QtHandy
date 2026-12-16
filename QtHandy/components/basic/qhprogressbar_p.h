@@ -25,12 +25,18 @@ public:
     qreal circleMaxWidth = 48;      // 圆环最大宽度
     qreal circleWidthRatio = 0.15f; // 圆环宽度与圆半径的比例
 
-    QString secondaryText;      // 次要文本（圆环、仪表盘有效）
-    QFont secondaryTextFont;    // 次要文本字体
-    QPen secondaryTextPen;      // 次要文本Pen
-    QString fixedText;          // 固定文本
+    QString secondaryText;   // 次要文本（圆环、仪表盘有效）
+    QFont secondaryTextFont; // 次要文本字体
+    QPen secondaryTextPen;   // 次要文本Pen
+    QString fixedText;       // 固定文本
 
+    qreal chunkSpacing = 2.0f; // 块间隙
+    qreal chunkWidth = 24.0f;  // 块宽度（StepLine有效）
+
+    QString writeText();
+    qreal barWidth(QPainter &p);
     void drawLine(QPainter &p);
+    void drawStepLine(QPainter &p);
 
     qreal calculateCircularRingWidth(qreal min);
     void setPen(QPainter &p, const QBrush &brush);

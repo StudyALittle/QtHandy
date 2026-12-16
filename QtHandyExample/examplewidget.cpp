@@ -1,6 +1,7 @@
 ﻿#include "examplewidget.h"
 #include <QLayout>
 #include <QStackedWidget>
+#include <QScrollArea>
 #include <QApplication>
 #include <QDebug>
 #include <QCloseEvent>
@@ -19,6 +20,7 @@
 #include "example/tablewidget.cpp"
 #include "example/texteditwidget.cpp"
 #include "example/pagingwidget.h"
+#include "example/progressbarwidget.h"
 
 enum SystemTrayID {
     SYSTRAY_Test1 = QhSystemTrayIcon::ID::CustomID + 1,
@@ -161,9 +163,12 @@ ExampleWidget::ExampleWidget(QWidget *parent) : QhFramelessWidget(parent)
     auto *widgetLeft = new QWidget;
     widgetLeft->setObjectName("widgetLeft");
     widgetLeft->setMinimumWidth(200);
+    // auto *scrollArea = new QScrollArea;
     auto *stackedWidget = new QStackedWidget;
     stackedWidget->setObjectName("stackedWidget");
     this->setStackedWidget(stackedWidget);
+    // scrollArea->setWidget(stackedWidget);
+    // scrollArea->setWidgetResizable(true);
 
     auto *widgetBreadcrumb = new QWidget;
     widgetBreadcrumb->setObjectName("widgetBreadcrumb");
@@ -248,6 +253,7 @@ void ExampleWidget::initNavbar()
                                 new QhNavbarItem(NavbarProxy::Basic_Label, tr("标签")),
                                 new QhNavbarItem(NavbarProxy::Basic_LineEdit, tr("行编辑器")),
                                 new QhNavbarItem(NavbarProxy::Basic_TextEdit, tr("文本编辑器")),
+                                new QhNavbarItem(NavbarProxy::Basic_ProgressBar, tr("进度条")),
                             }),
         new QhNavbarItem(NavbarProxy::Complex, tr("复杂控件"),
             QList<QhNavbarItem *>{
@@ -368,6 +374,8 @@ QWidget *ExampleWidget::createPage(qint64 id)
         return new LineEditWidget;
     case NavbarProxy::Basic_TextEdit:
         return new TextEditWidget;
+    case NavbarProxy::Basic_ProgressBar:
+        return new ProgressBarWidget;
 
     case NavbarProxy::Complex_DataTime:
         return new DateTimeWidget;

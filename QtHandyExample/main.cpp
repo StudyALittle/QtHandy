@@ -90,6 +90,7 @@ int main(int argc, char *argv[])
         qss.append(QhFileUtil::readFileText(fileName));
     }
     qss = QhWidgetZoom::instance().zoomQssPx(qss);
+    qss = QhStyle::qssReplaceSvgColor(qss);
     qApp->setStyleSheet(qss);
 #endif
 

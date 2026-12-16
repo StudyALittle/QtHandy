@@ -67,5 +67,18 @@
         <file>resources/imgs/icon/to_right.svg</file>
         <file>resources/imgs/arrow_left_disabled.svg</file>
         <file>resources/imgs/arrow_right_disabled.svg</file>
+        <file>resources/imgs/button/arrow_down.svg</file>
+        <file>resources/imgs/button/arrow_up.svg</file>
+        <file>resources/imgs/button/checkbox_checked.svg</file>
+        <file>resources/imgs/button/checkbox_checked_disabled.svg</file>
+        <file>resources/imgs/button/checkbox_indeterminate.svg</file>
+        <file>resources/imgs/button/checkbox_unchecked.svg</file>
+        <file>resources/imgs/button/checkbox_unchecked_disabled.svg</file>
+        <file>resources/imgs/button/checkbox_unchecked_hover.svg</file>
+        <file>resources/imgs/button/radio_checked.svg</file>
+        <file>resources/imgs/button/radio_checked_disabled.svg</file>
+        <file>resources/imgs/button/radio_unchecked.svg</file>
+        <file>resources/imgs/button/radio_unchecked_disabled.svg</file>
+        <file>resources/imgs/button/radio_unchecked_hover.svg</file>
     </qresource>
 </RCC>

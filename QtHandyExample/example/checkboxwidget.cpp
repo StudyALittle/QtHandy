@@ -5,9 +5,13 @@
 #include <qhwidgetzoom.h>
 #include "generalwidget.h"
 
-CheckBoxWidget::CheckBoxWidget(QWidget *parent) : QWidget(parent)
+CheckBoxWidget::CheckBoxWidget(QWidget *parent) : QScrollArea(parent)
 {
-    auto *ly = new QVBoxLayout(this);
+    auto *contentWidget = new QWidget;
+    this->setWidget(contentWidget);
+    this->setWidgetResizable(true);
+
+    auto *ly = new QVBoxLayout(contentWidget);
     ly->setSpacing(26);
 
     {

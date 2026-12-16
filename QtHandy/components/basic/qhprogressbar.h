@@ -19,6 +19,7 @@ public:
     enum Type {
         Default,  // 默认（QProgressBar）
         Line,     // 线性
+        StepLine, // 线性(分块)
         Circle,   // 圆环形（进度文本居中）
         Dashboard // 仪表盘
     };
@@ -28,6 +29,7 @@ public:
         AlignFollowText,
         AlignLeft,
         AlignRight,
+        AlignOutRight,
         AlignCenter,
     };
 
@@ -58,6 +60,10 @@ public:
     QPen secondaryTextPen() const;
     /// @brief 固定文本
     QString fixedText() const;
+    /// @brief 块参考宽度（StepLine有效）
+    qreal chunkWidth() const;
+    /// @brief 块间距（StepLine有效）
+    qreal chunkSpacing() const;
 
     /// @brief 类型
     void setType(Type type);
@@ -77,6 +83,10 @@ public:
     void setSecondaryTextPen(const QPen &pen);
     /// @brief 固定文本
     void setFixedText(const QString &text);
+    /// @brief 块参考宽度（StepLine有效）
+    void setChunkWidth(qreal width);
+    /// @brief 块间距（StepLine有效）
+    void setChunkSpacing(qreal spacing);
 
     /// @brief 进度背景
     QColor getBackground() const;

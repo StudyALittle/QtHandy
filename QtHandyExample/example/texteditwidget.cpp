@@ -3,9 +3,13 @@
 #include <qhlabel.h>
 #include <qhtextedit.h>
 
-TextEditWidget::TextEditWidget(QWidget *parent) : QWidget(parent)
+TextEditWidget::TextEditWidget(QWidget *parent) : QScrollArea(parent)
 {
-    auto *ly = new QVBoxLayout(this);
+    auto *contentWidget = new QWidget;
+    this->setWidget(contentWidget);
+    this->setWidgetResizable(true);
+
+    auto *ly = new QVBoxLayout(contentWidget);
     {
         auto *label = new QhLabel("Normal TextEdit");
         label->setStyleSheet("font-size: 16px; font-weight: 600;");

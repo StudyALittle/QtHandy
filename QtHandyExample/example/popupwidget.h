@@ -1,11 +1,12 @@
 ﻿#ifndef POPUPWIDGET_H
 #define POPUPWIDGET_H
 
+#include <QScrollArea>
 #include <qhpage.h>
 #include <qhbasepopup.h>
 #include <qhbasepopupcontent.h>
 
-class PopupWidget : public QWidget, public QhPage
+class PopupWidget : public QScrollArea, public QhPage
 {
     Q_OBJECT
 
