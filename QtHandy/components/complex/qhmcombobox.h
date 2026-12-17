@@ -10,15 +10,17 @@
  * @history
  */
 
+#include <QEvent>
 #include "qhcombobox.h"
 #include "QH_global.h"
 
 class QhMComboBoxPrivate;
 
-class QTHANDY_EXPORT QhMComboBox: public QhComboBox
+class QTHANDY_EXPORT QhMComboBox : public QhComboBox
 {
     Q_OBJECT
     Q_PRIVATE_VARIABLE(QhMComboBox)
+    Q_PROPERTY_EX(int, FirstItemHeight)
 
 public:
     QhMComboBox(QWidget *parent = nullptr);
@@ -30,9 +32,20 @@ public:
     void setSelects(const QStringList &texts);
 
     QStringList selectTexts() const;
+    QList<QVariant> selectDatas() const;
+
+    int getFirstItemHeight() const;
+    void setFirstItemHeight(int height);
 
     void hidePopup() override;
     void showPopup() override;
+
+protected:
+    bool isExistOptions() override;
+    void clearOptions() override;
+
+    void mousePressEvent(QMouseEvent *e) override;
+    bool testShowPopup(QEvent::Type type, const QPoint &pos);
 };
 
 #endif // QHMCOMBOBOX_H

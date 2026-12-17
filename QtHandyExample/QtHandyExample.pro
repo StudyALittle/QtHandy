@@ -18,6 +18,7 @@ SOURCES += \
     component/generalwidget.cpp \
     example/buttonwidget.cpp \
     example/checkboxwidget.cpp \
+    example/comboboxwidget.cpp \
     example/datetimewidget.cpp \
     example/labelwidget.cpp \
     example/lineeditwidget.cpp \
@@ -33,6 +34,7 @@ HEADERS += \
     component/generalwidget.h \
     example/buttonwidget.h \
     example/checkboxwidget.h \
+    example/comboboxwidget.h \
     example/datetimewidget.h \
     example/labelwidget.h \
     example/lineeditwidget.h \

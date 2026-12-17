@@ -21,6 +21,7 @@
 #include "example/texteditwidget.cpp"
 #include "example/pagingwidget.h"
 #include "example/progressbarwidget.h"
+#include "example/comboboxwidget.h"
 
 enum SystemTrayID {
     SYSTRAY_Test1 = QhSystemTrayIcon::ID::CustomID + 1,
@@ -250,6 +251,7 @@ void ExampleWidget::initNavbar()
                             {
                                 new QhNavbarItem(NavbarProxy::Basic_Button, tr("按钮")),
                                 new QhNavbarItem(NavbarProxy::Basic_CheckBox, tr("复选框")),
+                                new QhNavbarItem(NavbarProxy::Basic_ComboBox, tr("下拉框")),
                                 new QhNavbarItem(NavbarProxy::Basic_Label, tr("标签")),
                                 new QhNavbarItem(NavbarProxy::Basic_LineEdit, tr("行编辑器")),
                                 new QhNavbarItem(NavbarProxy::Basic_TextEdit, tr("文本编辑器")),
@@ -368,6 +370,8 @@ QWidget *ExampleWidget::createPage(qint64 id)
         return new ButtonWidget;
     case NavbarProxy::Basic_CheckBox:
         return new CheckBoxWidget;
+    case NavbarProxy::Basic_ComboBox:
+        return new ComboBoxWidget;
     case NavbarProxy::Basic_Label:
         return new LabelWidget;
     case NavbarProxy::Basic_LineEdit:

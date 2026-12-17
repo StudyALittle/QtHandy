@@ -18,6 +18,7 @@ public:
         Basic, // 基础
         Basic_Button,
         Basic_CheckBox,
+        Basic_ComboBox,
         Basic_Label,
         Basic_LineEdit,
         Basic_TextEdit,

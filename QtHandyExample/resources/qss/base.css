@@ -24,7 +24,7 @@ QComboBox,
 QAbstractSpinBox
 {
     border: 1px solid #DCDFE6; border-radius: 4px;
-    padding: 8px 6px 8px 6px; color: #333333;
+    padding: 8px 8px; color: #333333;
 }
 QhLineEdit:focus
 { border-color: blue; }
@@ -34,12 +34,14 @@ QhLineEdit[qtextformate="error"]:focus
 /* 输入框-搜索框定制样式 */
 QhLineEditSearch #ButtonSearch
 { border: none; background: transparent; }
-QhLineEditSearch #ButtonSearch:hover
-{ border-radius: 2px; background: #F0F0F0; }
 QhLineEditSearch #ButtonSearch[search="true"]
 { image: url(:/resources/imgs/icon/search_cancel.svg); }
+QhLineEditSearch #ButtonSearch[search="true"]:hover
+{ image: url(:/resources/imgs/icon/search_cancel.svg[#333333]); }
 QhLineEditSearch #ButtonSearch[search="false"]
 { image: url(:/resources/imgs/icon/search.svg); }
+QhLineEditSearch #ButtonSearch[search="false"]:hover
+{ image: url(:/resources/imgs/icon/search.svg[#333333]); }
 /* 输入框-左侧图标定制样式 */
 #LineEditLeft QhLineEditLeft QLabel
 { image: url(":/resources/imgs/icon1.svg"); }
@@ -93,12 +95,25 @@ QComboBox::down-arrow
 { image: url(:/resources/imgs/button/arrow_down.svg); width: 16px; height: 16px; }
 QComboBox::down-arrow:on
 { image: url(:/resources/imgs/button/arrow_down.svg); }
+QComboBox[status="needclear"]::down-arrow
+{ image: url(:/resources/imgs/button/close.svg); width: 22px; height: 22px; }
+QComboBox[status="needclear"]::down-arrow:on
+{ image: url(:/resources/imgs/button/close.svg); }
 QComboBox::down-arrow:disabled
 { image: none; }
 QComboBox QListView::item
 { height: 32px; }
-QComboBox #lineEditText
-{ padding: 0px; border: none;  }
+QhMComboBox
+{ qproperty-pFirstItemHeight: 48; }
+QComboBox #lineEditText,
+QhMComboBox #lineEditText
+{ padding: 0px; border: none; background: transparent;  }
+QComboBox QListView
+{ padding: 0px; background: #FFFFFF; border: 1px solid #F0F0F0; }
+QComboBox QListView::item
+{ padding: 6px; }
+QhMComboBox QListWidget QhLineEdit
+{ padding: 8px 6px 8px 6px; }
 /* QSpinBox */
 QAbstractSpinBox::up-button {
     subcontrol-origin: border;

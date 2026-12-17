@@ -4,6 +4,8 @@
 #include <QGuiApplication>
 #include <QStyleHints>
 #include <QMouseEvent>
+#include <QTimer>
+#include <QApplication>
 
 QhMComboBox::QhMComboBox(QWidget *parent) : QhComboBox(parent), d(new QhMComboBoxPrivate(this))
 {
@@ -23,21 +25,55 @@ void QhMComboBox::addItem(const QString &text, const QVariant &userData)
 
 void QhMComboBox::addItems(const QStringList &texts)
 {
-    for (auto &text : texts) addItem(text);
+    for (auto &text : texts) {
+        addItem(text);
+    }
 }
 
 void QhMComboBox::setSelects(const QStringList &texts)
 {
     d->selectItemNames = texts;
     for (auto &checkBox : d->checkBoxs) {
+        checkBox->blockSignals(true);
         if (d->selectItemNames.contains(checkBox->text()))
             checkBox->setChecked(true);
+        else
+            checkBox->setChecked(false);
+        checkBox->blockSignals(false);
     }
+    d->updateShowText();
 }
 
 QStringList QhMComboBox::selectTexts() const
 {
     return d->selectItemNames;
+}
+
+QList<QVariant> QhMComboBox::selectDatas() const
+{
+    return d->selectItemDatas;
+}
+
+int QhMComboBox::getFirstItemHeight() const
+{
+    return d->firstItemHeight;
+}
+
+void QhMComboBox::setFirstItemHeight(int height)
+{
+    if (d->firstItemHeight == height)
+        return;
+
+    d->firstItemHeight = height;
+    if (d->listWidget && d->listWidget->count() > 0) {
+        auto *item = d->listWidget->item(0);
+        int width = item->sizeHint().width();
+        if (width < 0)
+            width = 0;
+        // qDebug() << "setFirstItemHeight: " << item->sizeHint().width() << " ," << height;
+        item->setSizeHint(QSize(width, height));
+    }
+    emit pFirstItemHeightChanged();
 }
 
 void QhMComboBox::hidePopup()
@@ -54,6 +90,39 @@ void QhMComboBox::hidePopup()
 void QhMComboBox::showPopup()
 {
     QhComboBox::showPopup();
+}
+
+bool QhMComboBox::isExistOptions()
+{
+    return selectTexts().size() > 0;
+}
+
+void QhMComboBox::clearOptions()
+{
+    setSelects({});
+}
+
+void QhMComboBox::mousePressEvent(QMouseEvent *e)
+{
+    if (this->cleardOptions(e))
+        return;
+
+    if (e->button() != Qt::LeftButton || !testShowPopup(e->type(), e->pos())) {
+        e->ignore();
+    }
+}
+
+bool QhMComboBox::testShowPopup(QEvent::Type type, const QPoint &pos)
+{
+    QStyleOptionComboBox opt;
+    this->initStyleOption(&opt);
+    QStyle::SubControl sc = this->style()->hitTestComplexControl(QStyle::CC_ComboBox, &opt, pos, this);
+    if (!(sc == QStyle::SC_None && type == QEvent::MouseButtonRelease) && !this->view()->isVisible() &&
+        d->eTimer.hasExpired(QApplication::doubleClickInterval())) {
+        this->showPopup();
+        return true;
+    }
+    return false;
 }
 
 QhMComboBoxPrivate::QhMComboBoxPrivate(QhMComboBox *pbox) : mComboBox(pbox)
@@ -77,11 +146,17 @@ void QhMComboBoxPrivate::init()
     lineEditSearch = new QhLineEdit;
     lineEditSearch->setPlaceholderText(tr("搜索文本"));
     lineEditSearch->setClearButtonEnabled(true);
-    // lineEditSearch->installEventFilter(this);
+
+    // 解决中文无法输入问题
+    connect(lineEditSearch, &QhLineEdit::focusIn, this, [this]() {
+        lineEditSearch->setFocus();
+        lineEditSearch->activateWindow();
+    });
     connect(lineEditSearch, &QLineEdit::textChanged, this, &QhMComboBoxPrivate::onTextChanged);
 
     auto *serarchItem = new QListWidgetItem;
     serarchItem->setFlags(serarchItem->flags() & ~Qt::ItemIsSelectable);
+    serarchItem->setSizeHint(QSize(serarchItem->sizeHint().width(), firstItemHeight));
     listWidget->addItem(serarchItem);
     listWidget->setItemWidget(serarchItem, lineEditSearch);
 
@@ -94,12 +169,10 @@ void QhMComboBoxPrivate::init()
 bool QhMComboBoxPrivate::eventFilter(QObject *obj, QEvent *event)
 {
     if (obj == lineEditText && !QGuiApplication::styleHints()->setFocusOnTouchRelease() &&
-        event->type() == QEvent::MouseButtonPress && !mComboBox->view()->parentWidget()->isVisible()) {
-        auto *mEvent = static_cast<QMouseEvent *>(event);
-        if (mEvent->button() == Qt::LeftButton && eTimer.hasExpired(50)) {
-            mComboBox->showPopup();
-            event->ignore();
-            return true;
+        event->type() == QEvent::MouseButtonPress) {
+        auto *me = static_cast<QMouseEvent *>(event);
+        if (me->button() == Qt::LeftButton) {
+            mComboBox->testShowPopup(me->type(), me->pos());
         }
     }
     return QObject::eventFilter(obj, event);
@@ -118,7 +191,9 @@ void QhMComboBoxPrivate::clearItems()
 
 void QhMComboBoxPrivate::setShowItems(const QList<QPair<QString, QVariant> > &items)
 {
-    for (auto &item : items) addShowItem(item.first, item.second);
+    for (auto &item : items) {
+        addShowItem(item.first, item.second);
+    }
 }
 
 void QhMComboBoxPrivate::addShowItem(const QString &text, const QVariant &userData)
@@ -146,10 +221,8 @@ void QhMComboBoxPrivate::addShowItem(const QString &text, const QVariant &userDa
     checkBoxs.append(checkBox);
 }
 
-void QhMComboBoxPrivate::onItemStateChanged(int state)
+void QhMComboBoxPrivate::updateShowText()
 {
-    Q_UNUSED(state)
-
     auto findCheckBox = [this](const QString &name) -> QhCheckBox * {
         for (auto &cbox : checkBoxs) {
             if (cbox->text() == name) {
@@ -161,17 +234,27 @@ void QhMComboBoxPrivate::onItemStateChanged(int state)
 
     auto oldSelects = selectItemNames;
     selectItemNames.clear();
+    selectItemDatas.clear();
     for (auto &item : items) {
         auto *cbox = findCheckBox(item.first);
         if (!cbox) {
             if (oldSelects.contains(item.first)) {
                 selectItemNames.append(item.first);
+                selectItemDatas.append(item.second);
             }
         } else if (cbox->isChecked()) {
             selectItemNames.append(cbox->text());
+            selectItemDatas.append(item.second);
         }
     }
     lineEditText->setText(selectItemNames.join(showSeparator));
+}
+
+void QhMComboBoxPrivate::onItemStateChanged(int state)
+{
+    Q_UNUSED(state)
+
+    updateShowText();
 }
 
 void QhMComboBoxPrivate::onTextChanged(const QString &text)

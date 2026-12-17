@@ -113,7 +113,7 @@ LineEditWidget::LineEditWidget(QWidget *parent) : QScrollArea(parent)
         lineEdit->leftWidget()->layout()->setContentsMargins(12, 0, 0, 0);
         lineEdit->leftWidgetC<QhLineEditLeft *>()->label()->setFixedSize(20, 20);
         lineEdit->rightWidget()->layout()->setContentsMargins(0, 0, 12, 0);
-        lineEdit->rightWidgetC<QhLineEditRight *>()->button()->setFixedSize(20, 20);
+        lineEdit->rightWidgetC<QhLineEditRight *>()->button()->setFixedSize(16, 16);
         lineEdit->rightWidgetC<QhLineEditRight *>()->setPasswdModeEnable(true);
         lineEdit->rightWidgetC<QhLineEditRight *>()->setPasswdMode(true);
         lineEdit->setPlaceholderText(tr("请输入密码"));

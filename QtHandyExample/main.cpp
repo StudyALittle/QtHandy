@@ -89,7 +89,9 @@ int main(int argc, char *argv[])
     for (auto &fileName : qssFiles) {
         qss.append(QhFileUtil::readFileText(fileName));
     }
-    qss = QhWidgetZoom::instance().zoomQssPx(qss);
+    qss = QhWidgetZoom::instance().zoomQssPx(
+        qss, {"font-size", "radius", "padding", "padding-left", "padding-right", "padding-top", "padding-bottom",
+                 "min-height", "qproperty-pFirstItemHeight"});
     qss = QhStyle::qssReplaceSvgColor(qss);
     qApp->setStyleSheet(qss);
 #endif
