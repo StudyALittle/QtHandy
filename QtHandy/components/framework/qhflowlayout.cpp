@@ -2,6 +2,7 @@
 #include "qhflowlayout_p.h"
 #include <QStyle>
 #include <QWidget>
+#include <QDebug>
 
 QhFlowLayout::QhFlowLayout(QWidget *parent) : QLayout(parent), d(new QhFlowLayoutPrivate)
 {
@@ -128,9 +129,11 @@ int QhFlowLayout::doLayout(const QRect &rect, bool testOnly) const
     if (d->flowType == Flow_EqualDistribution) {
         for (auto &item : d->items) {
             auto size = item->sizeHint();
-            if (size.width() > suggestedWidth)
+            int minWidth = item->minimumSize().width();
+            int minHeight = item->minimumSize().height();
+            if (qMax(minWidth, size.width()) > suggestedWidth)
                 suggestedWidth = size.width();
-            if (size.height() > suggestedHeight)
+            if (qMax(minHeight, size.height()) > suggestedHeight)
                 suggestedHeight = size.height();
         }
 
@@ -140,11 +143,13 @@ int QhFlowLayout::doLayout(const QRect &rect, bool testOnly) const
             columnCount = effectiveRect.size().width() / suggestedWidth;
             if (columnCount <= 0) {
                 columnCount = 1;
-            } else if (columnCount * suggestedWidth + (columnCount - 1) * hSpacing > effectiveRect.size().width()) {
-                columnCount++;
+            } else if ((columnCount * suggestedWidth + (columnCount - 1) * hSpacing > effectiveRect.size().width()) &&
+                       columnCount > 1) {
+                columnCount--;
             }
             suggestedWidth = (effectiveRect.size().width() - (columnCount - 1) * hSpacing) / columnCount;
         }
+        // qDebug() << "Ly-CC: " << columnCount;
     }
 
     for (int i = 0; i < d->items.size(); ++i) {

@@ -13,8 +13,7 @@ class QTHANDY_EXPORT QhLoadingButton : public QhPushButton
     Q_PRIVATE_VARIABLE(QhLoadingButton)
 
 public:
-    enum SpinState
-    {
+    enum SpinState {
         SpinClosed, // 加载状态已经关闭
         WaitSpin,   // 等待加载
         Spinning    // 加载状态
@@ -44,6 +43,9 @@ public:
 
     /// @brief 是否正在加载状态
     SpinState spinState() const;
+
+    void addMinWidth(int addWidth = 0);
+    void restoreWidth();
 
 protected:
     void setSpinState(SpinState state);

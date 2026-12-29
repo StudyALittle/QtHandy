@@ -133,7 +133,7 @@ void QhTableWidget::setHorizontalHeaderItems(const QList<QhTableWidgetItem *> &i
         for (int n = labels.size() - 1, cnt = 0; n >= 0 && cnt < d->frozenTableBehind->columnCount(); --n, ++cnt) {
             behindLabels.insert(0, labels.at(n));
             labels[n].clear();
-            itemBehinds.append(items[n]);
+            itemBehinds.insert(0, items[n]);
         }
         d->frozenTableBehind->setHorizontalHeaderLabels(behindLabels);
         d->frozenTableBehind->setHorizontalHeaderItems(itemBehinds);
@@ -351,6 +351,13 @@ void QhTableWidget::associatedHorizontalHeaderCheckBoxStatus(QhHeaderViewItem *i
         }
         hHeaderItem->blockSignals(false);
     });
+}
+
+void QhTableWidget::setHorizontalHeaderCheckBoxState(Qt::CheckState state, int column)
+{
+    auto *hHeaderItem = this->horizontalHeaderItemAt(column);
+    if (hHeaderItem && hHeaderItem->checkBox())
+        hHeaderItem->checkBox()->setCheckState(state);
 }
 
 void QhTableWidget::updateColunmWidth()

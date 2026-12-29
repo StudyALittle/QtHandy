@@ -60,7 +60,6 @@ public:
     void start(int ms = 200);
 
     /// @brief 停止旋转
-    /// @param bDraw：停止旋转是否还绘制停止状态
     void stop();
 
 protected:

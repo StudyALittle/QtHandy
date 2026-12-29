@@ -24,6 +24,8 @@ public:
     int spinTime = 200;
     bool bImageModeAtClose;
 
+    int oldMinWidth;
+
 public slots:
     void onTimeout();
 

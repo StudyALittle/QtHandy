@@ -88,6 +88,8 @@ public:
     /// @brief 关联水平表头复选框
     void associatedHorizontalHeaderCheckBoxStatus(QhHeaderViewItem *item, int column = 0);
 
+    void setHorizontalHeaderCheckBoxState(Qt::CheckState state, int column);
+
     void updateColunmWidth();
 
 signals:

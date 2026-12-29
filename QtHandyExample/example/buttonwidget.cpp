@@ -225,7 +225,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QScrollArea(parent)
         auto *btn1 = createCustomButton(tr("编辑"), style1);
         btn1->setImageMode(true);
         btn1->iconLeft()->setFixedSize(16, 16);
-        btn1->iconRight()->setVisible(false);
+        btn1->setIconRightVisible(false);
         btn1->layout()->setSpacing(12);
         btn1->layout()->setContentsMargins(12, 0, 12, 0);
         btn1->setFixedSize(100, 36);
@@ -233,7 +233,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QScrollArea(parent)
         auto *btn2 = createCustomButton(tr("编辑"), style1);
         btn2->setImageMode(true);
         btn2->iconLeft()->setFixedSize(16, 16);
-        btn2->iconRight()->setVisible(false);
+        btn2->setIconRightVisible(false);
         {
             // Content centered
             auto *btnLy = static_cast<QHBoxLayout *>(btn2->layout());
@@ -248,7 +248,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QScrollArea(parent)
         auto *btn3 = createCustomButton(tr("编辑"), style3);
         btn3->setImageMode(true);
         btn3->iconRight()->setFixedSize(16, 16);
-        btn3->iconLeft()->setVisible(false);
+        btn3->setIconLeftVisible(false);
         {
             // Content centered
             auto *btnLy = static_cast<QHBoxLayout *>(btn3->layout());
@@ -393,7 +393,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QScrollArea(parent)
         auto *btn5 = createLoadingButton(tr("加载"), style5);
         btn5->setImageMode(true);
         btn5->spinLeft()->setFixedSize(16, 16);
-        btn5->iconRight()->setVisible(false);
+        btn5->setIconRightVisible(false);
         connect(btn5, &QhLoadingButton::clicked, this, [btn5]() {
             btn5->start();
             btn5->setEnabled(false);
@@ -434,7 +434,7 @@ ButtonWidget::ButtonWidget(QWidget *parent) : QScrollArea(parent)
         auto *btn6 = createLoadingButton(tr("延迟加载"), style6);
         btn6->setImageMode(true);
         btn6->spinLeft()->setFixedSize(16, 16);
-        btn6->iconRight()->setVisible(false);
+        btn6->setIconRightVisible(false);
         connect(btn6, &QhLoadingButton::clicked, this, [btn6]() {
             btn6->startDelay(2000, 2000);
             btn6->setEnabled(false);

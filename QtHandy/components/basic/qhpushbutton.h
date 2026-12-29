@@ -1,6 +1,7 @@
 ﻿#ifndef QHPUSHBUTTON_H
 #define QHPUSHBUTTON_H
 
+#include <QHBoxLayout>
 #include <QPushButton>
 #include <qhlabel.h>
 #include "QH_global.h"
@@ -22,6 +23,10 @@ public:
 
     bool isImageMode() const;
 
+    bool isIconLeftVisible() const;
+    bool isIconRightVisible() const;
+    bool isLabelTextVisible() const;
+
     /// @brief
     QString text() const;
 
@@ -34,8 +39,14 @@ public:
     /// @brief
     QWidget *iconRight() const;
 
+    QHBoxLayout *iconLayout();
+
     /// @brief
     void setImageMode(bool b);
+
+    void setIconLeftVisible(bool visible);
+    void setIconRightVisible(bool visible);
+    void setLabelTextVisible(bool visible);
 
     /// @brief
     void setText(const QString &text);
@@ -44,6 +55,7 @@ public:
     void attachPropertyState(const QString &value);
 
 protected:
+    QSize sizeHint() const override;
     void paintEvent(QPaintEvent *e) override;
 };
 

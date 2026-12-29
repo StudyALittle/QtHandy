@@ -18,9 +18,13 @@ public:
     QString attachState;
 
     bool bImageMode = false;
-    QWidget *labelIconLeft = nullptr;
+    QHBoxLayout *layout = nullptr;
+    QWidget *iconLeft = nullptr;
     QhLabel *labelText = nullptr;
-    QWidget *labelIconRight = nullptr;
+    QWidget *iconRight = nullptr;
+    bool bIconLeftVisible = true;
+    bool bIconRightVisible = true;
+    bool bLabelTextVisible = true;
 
     void init(QWidget *labelIconLeft, QWidget *labelIconRight);
     QhStyle::PseudoState currentState(QStyleOptionButton &option);

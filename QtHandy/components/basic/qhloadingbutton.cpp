@@ -82,9 +82,7 @@ void QhLoadingButton::setSpinState(SpinState state)
 void QhLoadingButton::startSpin(int ms)
 {
     this->setImageMode(true);
-    this->iconRight()->setVisible(false);
     spinLeft()->start(ms);
-
     setSpinState(Spinning);
 }
 
@@ -97,8 +95,7 @@ void QhLoadingButton::stopSpin(bool bImageMode)
         d->timer.stop();
 }
 
-QhLoadingButtonPrivate::QhLoadingButtonPrivate(QhLoadingButton *loading)
-    : loading(loading)
+QhLoadingButtonPrivate::QhLoadingButtonPrivate(QhLoadingButton *loading) : loading(loading)
 {
 }
 
@@ -108,7 +105,7 @@ QhLoadingButtonPrivate::~QhLoadingButtonPrivate()
 
 void QhLoadingButtonPrivate::init()
 {
-    auto *hy = static_cast<QHBoxLayout *>(loading->layout());
+    auto *hy = loading->iconLayout();
     hy->setStretch(1, 0);
     hy->insertStretch(0, 1);
     hy->addStretch(1);
@@ -118,7 +115,7 @@ void QhLoadingButtonPrivate::init()
     loading->spinLeft()->setMinWidth(4);
     loading->spinLeft()->setWidthRatio(0.2f);
     loading->spinLeft()->setStopDraw(false);
-    loading->textLabel()->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
+    // loading->textLabel()->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
 
     timer.setSingleShot(true);
     connect(&timer, &QTimer::timeout, this, &QhLoadingButtonPrivate::onTimeout);
@@ -133,4 +130,17 @@ void QhLoadingButtonPrivate::onTimeout()
     } else if (spinState == QhLoadingButton::Spinning) {
         loading->stopSpin(bImageModeAtClose);
     }
+}
+
+void QhLoadingButton::addMinWidth(int addWidth)
+{
+    auto *ly = this->layout();
+    int space = ly ? ly->spacing() : 0;
+    d->oldMinWidth = this->minimumWidth();
+    this->setMinimumWidth(this->width() + (addWidth > 0 ? addWidth : spinLeft()->width()) + space);
+}
+
+void QhLoadingButton::restoreWidth()
+{
+    this->setMinimumWidth(d->oldMinWidth);
 }
